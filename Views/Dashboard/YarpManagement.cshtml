@@ -1,0 +1,473 @@
+@{
+    ViewData["Title"] = "مدیریت YARP";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-dark">
+                <i class="fas fa-route me-2 text-primary"></i>
+                مدیریت YARP
+            </h1>
+            <p class="text-muted mb-0">مدیریت Reverse Proxy، Routes و Clusters</p>
+        </div>
+        <div>
+            <button class="btn btn-outline-primary me-2" onclick="refreshData()">
+                <i class="fas fa-sync-alt me-1"></i>
+                بروزرسانی
+            </button>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRouteModal">
+                <i class="fas fa-plus me-1"></i>
+                Route جدید
+            </button>
+        </div>
+    </div>
+
+    <!-- Status Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon primary">
+                    <i class="fas fa-route"></i>
+                </div>
+                <div class="card-title">کل Routes</div>
+                <div class="card-value" id="totalRoutes">0</div>
+                <div class="card-change positive">
+                    <i class="fas fa-check me-1"></i>
+                    <span id="activeRoutes">0</span> فعال
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon success">
+                    <i class="fas fa-server"></i>
+                </div>
+                <div class="card-title">کل Clusters</div>
+                <div class="card-value" id="totalClusters">0</div>
+                <div class="card-change positive">
+                    <i class="fas fa-check me-1"></i>
+                    <span id="healthyClusters">0</span> سالم
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon warning">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <div class="card-title">Destinations</div>
+                <div class="card-value" id="totalDestinations">0</div>
+                <div class="card-change positive">
+                    <i class="fas fa-check me-1"></i>
+                    <span id="healthyDestinations">0</span> سالم
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon info">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <div class="card-title">وضعیت کلی</div>
+                <div class="card-value" id="overallHealth">نامشخص</div>
+                <div class="card-change positive">
+                    <i class="fas fa-arrow-up me-1"></i>
+                    <span id="healthStatus">در حال بررسی</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="card">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs" id="yarpTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="status-tab" data-bs-toggle="tab" data-bs-target="#status" type="button" role="tab">
+                        <i class="fas fa-info-circle me-1"></i>
+                        وضعیت کلی
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="routes-tab" data-bs-toggle="tab" data-bs-target="#routes" type="button" role="tab">
+                        <i class="fas fa-route me-1"></i>
+                        Routes
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="clusters-tab" data-bs-toggle="tab" data-bs-target="#clusters" type="button" role="tab">
+                        <i class="fas fa-server me-1"></i>
+                        Clusters
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="health-tab" data-bs-toggle="tab" data-bs-target="#health" type="button" role="tab">
+                        <i class="fas fa-heartbeat me-1"></i>
+                        سلامت
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="analytics-tab" data-bs-toggle="tab" data-bs-target="#analytics" type="button" role="tab">
+                        <i class="fas fa-chart-line me-1"></i>
+                        تحلیل‌ها
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="tab-content" id="yarpTabContent">
+                <!-- Status Tab -->
+                <div class="tab-pane fade show active" id="status" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>وضعیت Routes</h5>
+                            <div id="routesStatus"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>وضعیت Clusters</h5>
+                            <div id="clustersStatus"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Routes Tab -->
+                <div class="tab-pane fade" id="routes" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="routesTable">
+                            <thead>
+                                <tr>
+                                    <th>Route ID</th>
+                                    <th>مسیر</th>
+                                    <th>Cluster</th>
+                                    <th>وضعیت</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="routesTableBody">
+                                <!-- Routes will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Clusters Tab -->
+                <div class="tab-pane fade" id="clusters" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="clustersTable">
+                            <thead>
+                                <tr>
+                                    <th>Cluster ID</th>
+                                    <th>Destinations</th>
+                                    <th>Load Balancing</th>
+                                    <th>Health Check</th>
+                                    <th>وضعیت</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clustersTableBody">
+                                <!-- Clusters will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Health Tab -->
+                <div class="tab-pane fade" id="health" role="tabpanel">
+                    <div id="healthStatus"></div>
+                </div>
+
+                <!-- Analytics Tab -->
+                <div class="tab-pane fade" id="analytics" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>استفاده از API Keys</h5>
+                            <div id="apiKeyUsage"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>تحلیل‌های کلی</h5>
+                            <div id="overallAnalytics"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Route Modal -->
+<div class="modal fade" id="addRouteModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">افزودن Route جدید</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addRouteForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Route ID</label>
+                            <input type="text" class="form-control" id="routeId" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Cluster ID</label>
+                            <input type="text" class="form-control" id="clusterId" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">مسیر</label>
+                            <input type="text" class="form-control" id="routePath" placeholder="/api/{**catch-all}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">توضیحات</label>
+                            <textarea class="form-control" id="routeDescription" rows="3"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                <button type="button" class="btn btn-primary" onclick="addRoute()">افزودن Route</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshData();
+        });
+
+        function refreshData() {
+            loadProxyStatus();
+            loadRoutes();
+            loadClusters();
+            loadHealthStatus();
+            loadAnalytics();
+        }
+
+        function loadProxyStatus() {
+            fetch('/api/YarpManagement/status')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('totalRoutes').textContent = data.routes.length;
+                    document.getElementById('activeRoutes').textContent = data.routes.filter(r => r.isActive).length;
+                    document.getElementById('totalClusters').textContent = data.clusters.length;
+                    document.getElementById('totalDestinations').textContent = data.clusters.reduce((sum, c) => sum + c.destinations.length, 0);
+                    document.getElementById('healthyDestinations').textContent = data.clusters.reduce((sum, c) => sum + c.destinations.filter(d => d.isHealthy).length, 0);
+                    document.getElementById('overallHealth').textContent = data.overallHealth ? 'سالم' : 'مشکل';
+                    document.getElementById('healthStatus').textContent = data.overallHealth ? 'همه چیز درست کار می‌کند' : 'مشکلی وجود دارد';
+
+                    // Update status displays
+                    updateRoutesStatus(data.routes);
+                    updateClustersStatus(data.clusters);
+                })
+                .catch(error => {
+                    console.error('Error loading proxy status:', error);
+                });
+        }
+
+        function loadRoutes() {
+            fetch('/api/YarpManagement/routes')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.getElementById('routesTableBody');
+                    tbody.innerHTML = data.map(route => `
+                        <tr>
+                            <td>${route.routeId}</td>
+                            <td><code>${route.path}</code></td>
+                            <td>${route.clusterId}</td>
+                            <td>
+                                <span class="badge bg-success">فعال</span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewRoute('${route.routeId}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-warning" onclick="editRoute('${route.routeId}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                })
+                .catch(error => {
+                    console.error('Error loading routes:', error);
+                });
+        }
+
+        function loadClusters() {
+            fetch('/api/YarpManagement/clusters')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.getElementById('clustersTableBody');
+                    tbody.innerHTML = data.map(cluster => `
+                        <tr>
+                            <td>${cluster.clusterId}</td>
+                            <td>${cluster.destinations.length} destination</td>
+                            <td>${cluster.loadBalancingPolicy || 'RoundRobin'}</td>
+                            <td>
+                                ${cluster.healthCheck?.active?.enabled ? 'فعال' : 'غیرفعال'}
+                            </td>
+                            <td>
+                                <span class="badge bg-success">سالم</span>
+                            </td>
+                        </tr>
+                    `).join('');
+                })
+                .catch(error => {
+                    console.error('Error loading clusters:', error);
+                });
+        }
+
+        function loadHealthStatus() {
+            fetch('/api/YarpManagement/health')
+                .then(response => response.json())
+                .then(data => {
+                    const healthDiv = document.getElementById('healthStatus');
+                    healthDiv.innerHTML = `
+                        <div class="alert alert-${data.overallHealth ? 'success' : 'danger'}">
+                            <h6>وضعیت کلی: ${data.overallHealth ? 'سالم' : 'مشکل'}</h6>
+                        </div>
+                        ${data.clusters.map(cluster => `
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h6 class="mb-0">${cluster.clusterId}</h6>
+                                </div>
+                                <div class="card-body">
+                                    ${cluster.health.map(dest => `
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span>${dest.destinationId}: ${dest.address}</span>
+                                            <span class="badge bg-${dest.status === 'Healthy' ? 'success' : 'danger'}">
+                                                ${dest.status}
+                                            </span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    `;
+                })
+                .catch(error => {
+                    console.error('Error loading health status:', error);
+                });
+        }
+
+        function loadAnalytics() {
+            // Load API key usage
+            fetch('/api/YarpManagement/api-keys/usage')
+                .then(response => response.json())
+                .then(data => {
+                    const usageDiv = document.getElementById('apiKeyUsage');
+                    usageDiv.innerHTML = `
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>تاریخ</th>
+                                        <th>API Key</th>
+                                        <th>درخواست‌ها</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.slice(0, 10).map(usage => `
+                                        <tr>
+                                            <td>${new Date(usage.timestamp).toLocaleDateString('fa-IR')}</td>
+                                            <td>${usage.apiKeyName}</td>
+                                            <td>${usage.httpMethod} ${usage.path}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    console.error('Error loading API key usage:', error);
+                });
+
+            // Load overall analytics
+            fetch('/api/YarpManagement/api-keys/analytics')
+                .then(response => response.json())
+                .then(data => {
+                    const analyticsDiv = document.getElementById('overallAnalytics');
+                    analyticsDiv.innerHTML = `
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>توسعه‌دهنده</th>
+                                        <th>درخواست‌ها</th>
+                                        <th>نرخ موفقیت</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.slice(0, 10).map(analytics => `
+                                        <tr>
+                                            <td>${analytics.developer}</td>
+                                            <td>${analytics.totalRequests}</td>
+                                            <td>${analytics.successRate.toFixed(1)}%</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    console.error('Error loading analytics:', error);
+                });
+        }
+
+        function updateRoutesStatus(routes) {
+            const routesDiv = document.getElementById('routesStatus');
+            routesDiv.innerHTML = routes.map(route => `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>${route.routeId}</span>
+                    <span class="badge bg-${route.isActive ? 'success' : 'secondary'}">
+                        ${route.isActive ? 'فعال' : 'غیرفعال'}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function updateClustersStatus(clusters) {
+            const clustersDiv = document.getElementById('clustersStatus');
+            clustersDiv.innerHTML = clusters.map(cluster => `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>${cluster.clusterId}</span>
+                    <span class="badge bg-success">
+                        ${cluster.destinations.filter(d => d.isHealthy).length}/${cluster.destinations.length} سالم
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function addRoute() {
+            const routeId = document.getElementById('routeId').value;
+            const clusterId = document.getElementById('clusterId').value;
+            const routePath = document.getElementById('routePath').value;
+
+            if (!routeId || !clusterId || !routePath) {
+                alert('لطفاً تمام فیلدها را پر کنید');
+                return;
+            }
+
+            // In a real app, you'd send this to the API
+            alert('Route با موفقیت اضافه شد');
+            document.getElementById('addRouteForm').reset();
+            bootstrap.Modal.getInstance(document.getElementById('addRouteModal')).hide();
+            refreshData();
+        }
+
+        function viewRoute(routeId) {
+            alert(`مشاهده Route: ${routeId}`);
+        }
+
+        function editRoute(routeId) {
+            alert(`ویرایش Route: ${routeId}`);
+        }
+    </script>
+} 

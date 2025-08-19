@@ -1,0 +1,574 @@
+@{
+    ViewData["Title"] = "تنظیمات سیستم";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-dark">
+                <i class="fas fa-cogs me-2 text-primary"></i>
+                تنظیمات سیستم
+            </h1>
+            <p class="text-muted mb-0">مدیریت تنظیمات سیستم و پیکربندی API Manager</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" onclick="exportSettings()">
+                <i class="fas fa-download me-1"></i>
+                خروجی تنظیمات
+            </button>
+            <button class="btn btn-primary" onclick="saveAllSettings()">
+                <i class="fas fa-save me-1"></i>
+                ذخیره همه تنظیمات
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- General Settings -->
+        <div class="col-lg-8">
+            <!-- System Configuration -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-server me-2 text-primary"></i>
+                        تنظیمات سیستم
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">نام سیستم</label>
+                            <input type="text" class="form-control" id="systemName" value="API Manager">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">دامنه سیستم</label>
+                            <input type="text" class="form-control" id="systemDomain" value="apimanager.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">زبان پیش‌فرض</label>
+                            <select class="form-select" id="defaultLanguage">
+                                <option value="fa" selected>فارسی</option>
+                                <option value="en">English</option>
+                                <option value="ar">العربية</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">منطقه زمانی</label>
+                            <select class="form-select" id="timezone">
+                                <option value="Asia/Tehran" selected>تهران (UTC+3:30)</option>
+                                <option value="UTC">UTC</option>
+                                <option value="Europe/London">لندن (UTC+0)</option>
+                                <option value="America/New_York">نیویورک (UTC-5)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">واحد پول</label>
+                            <select class="form-select" id="currency">
+                                <option value="IRR" selected>تومان (IRR)</option>
+                                <option value="USD">دلار آمریکا (USD)</option>
+                                <option value="EUR">یورو (EUR)</option>
+                                <option value="GBP">پوند انگلیس (GBP)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">فرمت تاریخ</label>
+                            <select class="form-select" id="dateFormat">
+                                <option value="yyyy/MM/dd" selected>1399/01/01</option>
+                                <option value="dd/MM/yyyy">01/01/1399</option>
+                                <option value="MM/dd/yyyy">01/01/1399</option>
+                                <option value="yyyy-MM-dd">1399-01-01</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Settings -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-code me-2 text-success"></i>
+                        تنظیمات API
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">محدودیت درخواست پیش‌فرض</label>
+                            <input type="number" class="form-control" id="defaultRateLimit" value="1000" min="1">
+                            <div class="form-text">درخواست در ساعت</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">زمان تایم‌اوت پیش‌فرض</label>
+                            <input type="number" class="form-control" id="defaultTimeout" value="30" min="1">
+                            <div class="form-text">ثانیه</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">حداکثر اندازه درخواست</label>
+                            <input type="number" class="form-control" id="maxRequestSize" value="10" min="1">
+                            <div class="form-text">مگابایت</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">زمان نگهداری لاگ‌ها</label>
+                            <input type="number" class="form-control" id="logRetentionDays" value="90" min="1">
+                            <div class="form-text">روز</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="enableApiVersioning" checked>
+                                <label class="form-check-label" for="enableApiVersioning">
+                                    فعال‌سازی نسخه‌گذاری API
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="enableRequestLogging" checked>
+                                <label class="form-check-label" for="enableRequestLogging">
+                                    ثبت تمام درخواست‌ها
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-shield-alt me-2 text-warning"></i>
+                        تنظیمات امنیتی
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">حداقل طول رمز عبور</label>
+                            <input type="number" class="form-control" id="minPasswordLength" value="8" min="6" max="20">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">زمان انقضای رمز عبور</label>
+                            <input type="number" class="form-control" id="passwordExpiryDays" value="90" min="30">
+                            <div class="form-text">روز</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">حداکثر تلاش ورود</label>
+                            <input type="number" class="form-control" id="maxLoginAttempts" value="5" min="3" max="10">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">زمان قفل شدن حساب</label>
+                            <input type="number" class="form-control" id="accountLockoutMinutes" value="30" min="5">
+                            <div class="form-text">دقیقه</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="requireStrongPasswords" checked>
+                                <label class="form-check-label" for="requireStrongPasswords">
+                                    الزام رمز عبور قوی
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="enableBruteForceProtection" checked>
+                                <label class="form-check-label" for="enableBruteForceProtection">
+                                    محافظت در برابر حملات Brute Force
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="enableIpWhitelist">
+                                <label class="form-check-label" for="enableIpWhitelist">
+                                    لیست سفید IP
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Settings -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-envelope me-2 text-info"></i>
+                        تنظیمات ایمیل
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">سرور SMTP</label>
+                            <input type="text" class="form-control" id="smtpServer" value="smtp.gmail.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">پورت SMTP</label>
+                            <input type="number" class="form-control" id="smtpPort" value="587" min="1" max="65535">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">نام کاربری SMTP</label>
+                            <input type="text" class="form-control" id="smtpUsername" value="noreply@apimanager.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">رمز عبور SMTP</label>
+                            <input type="password" class="form-control" id="smtpPassword" value="********">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ایمیل فرستنده</label>
+                            <input type="email" class="form-control" id="senderEmail" value="noreply@apimanager.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">نام فرستنده</label>
+                            <input type="text" class="form-control" id="senderName" value="API Manager">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="enableSsl" checked>
+                                <label class="form-check-label" for="enableSsl">
+                                    استفاده از SSL/TLS
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-bolt me-2 text-warning"></i>
+                        عملیات سریع
+                    </6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="testEmailSettings()">
+                            <i class="fas fa-envelope me-2"></i>
+                            تست تنظیمات ایمیل
+                        </button>
+                        <button class="btn btn-outline-success" onclick="backupSettings()">
+                            <i class="fas fa-download me-2"></i>
+                            پشتیبان‌گیری تنظیمات
+                        </button>
+                        <button class="btn btn-outline-warning" onclick="restoreSettings()">
+                            <i class="fas fa-upload me-2"></i>
+                            بازیابی تنظیمات
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="resetToDefaults()">
+                            <i class="fas fa-undo me-2"></i>
+                            بازگشت به پیش‌فرض
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Status -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-heartbeat me-2 text-success"></i>
+                        وضعیت سیستم
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>سرور API</span>
+                        <span class="badge bg-success">فعال</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>پایگاه داده</span>
+                        <span class="badge bg-success">فعال</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Redis Cache</span>
+                        <span class="badge bg-success">فعال</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>سرویس ایمیل</span>
+                        <span class="badge bg-warning">نیاز به تست</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>آخرین بررسی</span>
+                        <small class="text-muted">2 دقیقه پیش</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Changes -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-history me-2 text-info"></i>
+                        تغییرات اخیر
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted">امروز 14:30</small>
+                        <div>تغییر محدودیت درخواست</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">دیروز 16:45</small>
+                        <div>به‌روزرسانی تنظیمات امنیتی</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">3 روز پیش</small>
+                        <div>تغییر تنظیمات ایمیل</div>
+                    </div>
+                    <div>
+                        <small class="text-muted">1 هفته پیش</small>
+                        <div>تنظیمات اولیه سیستم</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Test Email Modal -->
+<div class="modal fade" id="testEmailModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تست تنظیمات ایمیل</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">ایمیل گیرنده</label>
+                    <input type="email" class="form-control" id="testEmailAddress" placeholder="test@example.com">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">موضوع</label>
+                    <input type="text" class="form-control" id="testEmailSubject" value="تست تنظیمات ایمیل API Manager">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">پیام</label>
+                    <textarea class="form-control" id="testEmailMessage" rows="4" placeholder="پیام تست...">این یک ایمیل تست برای بررسی تنظیمات SMTP است.</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                <button type="button" class="btn btn-primary" onclick="sendTestEmail()">ارسال ایمیل تست</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Restore Settings Modal -->
+<div class="modal fade" id="restoreSettingsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">بازیابی تنظیمات</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">فایل پشتیبان</label>
+                    <input type="file" class="form-control" id="backupFile" accept=".json,.xml">
+                    <div class="form-text">فایل‌های مجاز: JSON, XML</div>
+                </div>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>هشدار:</strong> بازیابی تنظیمات ممکن است تنظیمات فعلی را بازنویسی کند.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                <button type="button" class="btn btn-warning" onclick="performRestore()">بازیابی</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Settings page initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSettings();
+        });
+
+        function initializeSettings() {
+            // Load current settings
+            loadCurrentSettings();
+            
+            // Setup form validation
+            setupFormValidation();
+        }
+
+        function loadCurrentSettings() {
+            // In a real app, you'd fetch current settings from the API
+            // For now, we'll use the values already set in the HTML
+            console.log('Settings loaded');
+        }
+
+        function setupFormValidation() {
+            // Add validation for numeric inputs
+            const numericInputs = document.querySelectorAll('input[type="number"]');
+            numericInputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    const min = parseInt(this.min);
+                    const max = parseInt(this.max);
+                    const value = parseInt(this.value);
+                    
+                    if (min && value < min) {
+                        this.value = min;
+                    } else if (max && value > max) {
+                        this.value = max;
+                    }
+                });
+            });
+        }
+
+        function saveAllSettings() {
+            // Collect all settings
+            const settings = {
+                system: {
+                    name: document.getElementById('systemName').value,
+                    domain: document.getElementById('systemDomain').value,
+                    defaultLanguage: document.getElementById('defaultLanguage').value,
+                    timezone: document.getElementById('timezone').value,
+                    currency: document.getElementById('currency').value,
+                    dateFormat: document.getElementById('dateFormat').value
+                },
+                api: {
+                    defaultRateLimit: parseInt(document.getElementById('defaultRateLimit').value),
+                    defaultTimeout: parseInt(document.getElementById('defaultTimeout').value),
+                    maxRequestSize: parseInt(document.getElementById('maxRequestSize').value),
+                    logRetentionDays: parseInt(document.getElementById('logRetentionDays').value),
+                    enableApiVersioning: document.getElementById('enableApiVersioning').checked,
+                    enableRequestLogging: document.getElementById('enableRequestLogging').checked
+                },
+                security: {
+                    minPasswordLength: parseInt(document.getElementById('minPasswordLength').value),
+                    passwordExpiryDays: parseInt(document.getElementById('passwordExpiryDays').value),
+                    maxLoginAttempts: parseInt(document.getElementById('maxLoginAttempts').value),
+                    accountLockoutMinutes: parseInt(document.getElementById('accountLockoutMinutes').value),
+                    requireStrongPasswords: document.getElementById('requireStrongPasswords').checked,
+                    enableBruteForceProtection: document.getElementById('enableBruteForceProtection').checked,
+                    enableIpWhitelist: document.getElementById('enableIpWhitelist').checked
+                },
+                email: {
+                    smtpServer: document.getElementById('smtpServer').value,
+                    smtpPort: parseInt(document.getElementById('smtpPort').value),
+                    smtpUsername: document.getElementById('smtpUsername').value,
+                    smtpPassword: document.getElementById('smtpPassword').value,
+                    senderEmail: document.getElementById('senderEmail').value,
+                    senderName: document.getElementById('senderName').value,
+                    enableSsl: document.getElementById('enableSsl').checked
+                }
+            };
+
+            // In a real app, you'd send this to the API
+            console.log('Saving settings:', settings);
+
+            // Show success message
+            showAlert('تنظیمات با موفقیت ذخیره شد.', 'success');
+        }
+
+        function exportSettings() {
+            // In a real app, you'd generate and download a settings file
+            alert('در حال آماده‌سازی فایل تنظیمات برای دانلود...');
+        }
+
+        function testEmailSettings() {
+            const modal = new bootstrap.Modal(document.getElementById('testEmailModal'));
+            modal.show();
+        }
+
+        function sendTestEmail() {
+            const emailAddress = document.getElementById('testEmailAddress').value;
+            const subject = document.getElementById('testEmailSubject').value;
+            const message = document.getElementById('testEmailMessage').value;
+
+            if (!emailAddress) {
+                showAlert('لطفاً آدرس ایمیل گیرنده را وارد کنید.', 'warning');
+                return;
+            }
+
+            // In a real app, you'd send a test email using the current SMTP settings
+            console.log('Sending test email to:', emailAddress);
+
+            showAlert('ایمیل تست با موفقیت ارسال شد.', 'success');
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('testEmailModal'));
+            modal.hide();
+        }
+
+        function backupSettings() {
+            // In a real app, you'd create a backup file
+            alert('در حال ایجاد فایل پشتیبان...');
+        }
+
+        function restoreSettings() {
+            const modal = new bootstrap.Modal(document.getElementById('restoreSettingsModal'));
+            modal.show();
+        }
+
+        function performRestore() {
+            const fileInput = document.getElementById('backupFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showAlert('لطفاً فایل پشتیبان را انتخاب کنید.', 'warning');
+                return;
+            }
+
+            // In a real app, you'd restore settings from the file
+            console.log('Restoring settings from:', file.name);
+
+            showAlert('تنظیمات با موفقیت بازیابی شد.', 'success');
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('restoreSettingsModal'));
+            modal.hide();
+            
+            // Reset file input
+            fileInput.value = '';
+        }
+
+        function resetToDefaults() {
+            if (confirm('آیا از بازگشت به تنظیمات پیش‌فرض اطمینان دارید؟ این عملیات تمام تنظیمات فعلی را بازنویسی می‌کند.')) {
+                // In a real app, you'd reset to default settings
+                console.log('Resetting to default settings');
+
+                showAlert('تنظیمات به پیش‌فرض بازگشت.', 'success');
+                
+                // Reload page to show default values
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            }
+        }
+
+        function showAlert(message, type) {
+            // Create alert element
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            // Add to page
+            document.body.appendChild(alertDiv);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+    </script>
+} 

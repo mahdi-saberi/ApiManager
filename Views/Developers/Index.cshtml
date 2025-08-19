@@ -1,0 +1,248 @@
+@model IEnumerable<ApiManager.Models.Developer>
+
+@{
+    ViewData["Title"] = "مدیریت توسعه‌دهندگان";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-dark">
+                <i class="fas fa-users me-2 text-primary"></i>
+                مدیریت توسعه‌دهندگان
+            </h1>
+            <p class="text-muted mb-0">مدیریت و نظارت بر توسعه‌دهندگان و شرکت‌های همکار</p>
+        </div>
+        <div>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>
+                توسعه‌دهنده جدید
+            </a>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" id="searchInput" placeholder="جستجو در نام شرکت، شخص تماس یا ایمیل...">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">همه وضعیت‌ها</option>
+                        <option value="Active">فعال</option>
+                        <option value="Pending">در انتظار</option>
+                        <option value="Suspended">معلق</option>
+                        <option value="Inactive">غیرفعال</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-outline-secondary w-100" onclick="applyFilters()">
+                        <i class="fas fa-filter me-1"></i>
+                        اعمال فیلتر
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Developers List -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>شرکت</th>
+                            <th>شخص تماس</th>
+                            <th>اطلاعات تماس</th>
+                            <th>وضعیت</th>
+                            <th>کلیدهای API</th>
+                            <th>تاریخ عضویت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var developer in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-success rounded-circle p-2 me-2">
+                                            <i class="fas fa-building text-white"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">@developer.CompanyName</div>
+                                            @if (!string.IsNullOrEmpty(developer.Website))
+                                            {
+                                                <small class="text-muted">
+                                                    <a href="@developer.Website" target="_blank" class="text-decoration-none">
+                                                        <i class="fas fa-external-link-alt me-1"></i>@developer.Website
+                                                    </a>
+                                                </small>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">@developer.ContactPerson</div>
+                                    @if (!string.IsNullOrEmpty(developer.Address))
+                                    {
+                                        <small class="text-muted">@developer.Address</small>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="mb-1">
+                                        <i class="fas fa-envelope me-2 text-muted"></i>
+                                        <a href="mailto:@developer.Email" class="text-decoration-none">@developer.Email</a>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(developer.Phone))
+                                    {
+                                        <div>
+                                            <i class="fas fa-phone me-2 text-muted"></i>
+                                            <a href="tel:@developer.Phone" class="text-decoration-none">@developer.Phone</a>
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @{
+                                        var statusClass = developer.Status switch
+                                        {
+                                            "Active" => "success",
+                                            "Pending" => "warning",
+                                            "Suspended" => "danger",
+                                            "Inactive" => "secondary",
+                                            _ => "secondary"
+                                        };
+                                    }
+                                    <span class="badge bg-@statusClass">@developer.Status</span>
+                                </td>
+                                <td>
+                                    @{
+                                        var apiKeyCount = developer.ApiKeys?.Count ?? 0;
+                                        var subscriptionCount = developer.Subscriptions?.Count ?? 0;
+                                    }
+                                    <div class="text-center">
+                                        <div class="fw-bold text-primary">@apiKeyCount</div>
+                                        <small class="text-muted">کلید API</small>
+                                    </div>
+                                    @if (subscriptionCount > 0)
+                                    {
+                                        <div class="text-center mt-1">
+                                            <div class="fw-bold text-info">@subscriptionCount</div>
+                                            <small class="text-muted">اشتراک</small>
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <small class="text-muted">@developer.CreatedAt.ToString("yyyy/MM/dd")</small>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Details" asp-route-id="@developer.Id" class="btn btn-sm btn-outline-info" title="مشاهده جزئیات">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@developer.Id" class="btn btn-sm btn-outline-warning" title="ویرایش">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        @if (developer.Status == "Active")
+                                        {
+                                            <button class="btn btn-sm btn-outline-warning" onclick="suspendDeveloper(@developer.Id)" title="تعلیق">
+                                                <i class="fas fa-pause"></i>
+                                            </button>
+                                        }
+                                        else if (developer.Status == "Suspended")
+                                        {
+                                            <button class="btn btn-sm btn-outline-success" onclick="activateDeveloper(@developer.Id)" title="فعال‌سازی">
+                                                <i class="fas fa-play"></i>
+                                            </button>
+                                        }
+                                        <a asp-action="Delete" asp-route-id="@developer.Id" class="btn btn-sm btn-outline-danger" title="حذف">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value;
+            const status = document.getElementById('statusFilter').value;
+
+            // Reload page with filters
+            const url = new URL(window.location);
+            if (searchTerm) url.searchParams.set('search', searchTerm);
+            if (status) url.searchParams.set('status', status);
+
+            window.location.href = url.toString();
+        }
+
+        // Set current filter values on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('search')) document.getElementById('searchInput').value = urlParams.get('search');
+            if (urlParams.get('status')) document.getElementById('statusFilter').value = urlParams.get('status');
+        });
+
+        // Auto-apply filters on Enter key
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                applyFilters();
+            }
+        });
+
+        function suspendDeveloper(id) {
+            if (confirm('آیا از تعلیق این توسعه‌دهنده اطمینان دارید؟')) {
+                fetch(`/api/Developers/${id}/suspend`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    } else {
+                        alert('خطا در تعلیق توسعه‌دهنده');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('خطا در تعلیق توسعه‌دهنده');
+                });
+            }
+        }
+
+        function activateDeveloper(id) {
+            if (confirm('آیا از فعال‌سازی این توسعه‌دهنده اطمینان دارید؟')) {
+                fetch(`/api/Developers/${id}/activate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    } else {
+                        alert('خطا در فعال‌سازی توسعه‌دهنده');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('خطا در فعال‌سازی توسعه‌دهنده');
+                });
+            }
+        }
+    </script>
+} 

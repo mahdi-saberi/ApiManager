@@ -1,0 +1,181 @@
+@model IEnumerable<ApiManager.Models.ApiDefinition>
+
+@{
+    ViewData["Title"] = "مدیریت API ها";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-dark">
+                <i class="fas fa-code me-2 text-primary"></i>
+                مدیریت API ها
+            </h1>
+            <p class="text-muted mb-0">مدیریت و نظارت بر تمام API های سیستم</p>
+        </div>
+        <div>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>
+                API جدید
+            </a>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" id="searchInput" placeholder="جستجو در نام یا توضیحات...">
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">همه وضعیت‌ها</option>
+                        <option value="Draft">پیش‌نویس</option>
+                        <option value="Published">منتشر شده</option>
+                        <option value="Deprecated">منسوخ</option>
+                        <option value="Retired">بازنشسته</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" id="protocolFilter">
+                        <option value="">همه پروتکل‌ها</option>
+                        <option value="REST">REST</option>
+                        <option value="GraphQL">GraphQL</option>
+                        <option value="SOAP">SOAP</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" id="environmentFilter">
+                        <option value="">همه محیط‌ها</option>
+                        <option value="Development">توسعه</option>
+                        <option value="Staging">آزمایشی</option>
+                        <option value="Production">تولید</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary w-100" onclick="applyFilters()">
+                        <i class="fas fa-filter me-1"></i>
+                        اعمال فیلتر
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API List -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>نام API</th>
+                            <th>نسخه</th>
+                            <th>پروتکل</th>
+                            <th>محیط</th>
+                            <th>وضعیت</th>
+                            <th>تاریخ ایجاد</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var api in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary rounded-circle p-2 me-2">
+                                            <i class="fas fa-code text-white"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">@api.Name</div>
+                                            <small class="text-muted">@api.Description</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@api.Version</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">@api.Protocol</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-@(api.Environment == "Production" ? "success" : api.Environment == "Staging" ? "warning" : "info")">
+                                        @api.Environment
+                                    </span>
+                                </td>
+                                <td>
+                                    @{
+                                        var statusClass = api.Status switch
+                                        {
+                                            "Published" => "success",
+                                            "Draft" => "secondary",
+                                            "Deprecated" => "warning",
+                                            "Retired" => "danger",
+                                            _ => "secondary"
+                                        };
+                                    }
+                                    <span class="badge bg-@statusClass">@api.Status</span>
+                                </td>
+                                <td>
+                                    <small class="text-muted">@api.CreatedAt.ToString("yyyy/MM/dd")</small>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Details" asp-route-id="@api.Id" class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@api.Id" class="btn btn-sm btn-outline-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@api.Id" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value;
+            const status = document.getElementById('statusFilter').value;
+            const protocol = document.getElementById('protocolFilter').value;
+            const environment = document.getElementById('environmentFilter').value;
+
+            // Reload page with filters
+            const url = new URL(window.location);
+            if (searchTerm) url.searchParams.set('search', searchTerm);
+            if (status) url.searchParams.set('status', status);
+            if (protocol) url.searchParams.set('protocol', protocol);
+            if (environment) url.searchParams.set('environment', environment);
+
+            window.location.href = url.toString();
+        }
+
+        // Set current filter values on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('search')) document.getElementById('searchInput').value = urlParams.get('search');
+            if (urlParams.get('status')) document.getElementById('statusFilter').value = urlParams.get('status');
+            if (urlParams.get('protocol')) document.getElementById('protocolFilter').value = urlParams.get('protocol');
+            if (urlParams.get('environment')) document.getElementById('environmentFilter').value = urlParams.get('environment');
+        });
+
+        // Auto-apply filters on Enter key
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                applyFilters();
+            }
+        });
+    </script>
+} 

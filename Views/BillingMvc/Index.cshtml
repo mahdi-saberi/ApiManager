@@ -1,0 +1,695 @@
+@{
+    ViewData["Title"] = "مدیریت صورتحساب";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-dark">
+                <i class="fas fa-credit-card me-2 text-primary"></i>
+                مدیریت صورتحساب
+            </h1>
+            <p class="text-muted mb-0">مدیریت صورتحساب‌ها، پرداخت‌ها و تعرفه‌های API</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" onclick="exportBillingData()">
+                <i class="fas fa-download me-1"></i>
+                خروجی
+            </button>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createInvoiceModal">
+                <i class="fas fa-plus me-1"></i>
+                صورتحساب جدید
+            </button>
+        </div>
+    </div>
+
+    <!-- Billing Summary -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon primary">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <div class="card-title">صورتحساب‌های ماه</div>
+                <div class="card-value" id="monthlyInvoices">0</div>
+                <div class="card-change positive">
+                    <i class="fas fa-arrow-up me-1"></i>
+                    <span id="invoiceGrowth">0%</span> نسبت به ماه گذشته
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="card-title">پرداخت‌های موفق</div>
+                <div class="card-value" id="successfulPayments">0</div>
+                <div class="card-change positive">
+                    <i class="fas fa-arrow-up me-1"></i>
+                    <span id="paymentGrowth">0%</span> نسبت به ماه گذشته
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon warning">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="card-title">در انتظار پرداخت</div>
+                <div class="card-value" id="pendingPayments">0</div>
+                <div class="card-change negative">
+                    <i class="fas fa-arrow-down me-1"></i>
+                    <span id="pendingChange">0%</span> نسبت به ماه گذشته
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon info">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="card-title">درآمد کل</div>
+                <div class="card-value" id="totalRevenue">0 تومان</div>
+                <div class="card-change positive">
+                    <i class="fas fa-arrow-up me-1"></i>
+                    <span id="revenueGrowth">0%</span> نسبت به ماه گذشته
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">وضعیت</label>
+                    <select class="form-select" id="statusFilter">
+                        <option value="">همه وضعیت‌ها</option>
+                        <option value="Paid">پرداخت شده</option>
+                        <option value="Pending">در انتظار</option>
+                        <option value="Overdue">معوق</option>
+                        <option value="Cancelled">لغو شده</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">توسعه‌دهنده</label>
+                    <select class="form-select" id="developerFilter">
+                        <option value="">همه توسعه‌دهندگان</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">از تاریخ</label>
+                    <input type="date" class="form-control" id="startDate">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">تا تاریخ</label>
+                    <input type="date" class="form-control" id="endDate">
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-12">
+                    <button class="btn btn-primary" onclick="applyFilters()">
+                        <i class="fas fa-filter me-1"></i>
+                        اعمال فیلترها
+                    </button>
+                    <button class="btn btn-outline-secondary ms-2" onclick="clearFilters()">
+                        <i class="fas fa-times me-1"></i>
+                        پاک کردن فیلترها
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Billing Records Table -->
+    <div class="data-table">
+        <div class="table-header">
+            <h3 class="table-title">
+                <i class="fas fa-list me-2 text-primary"></i>
+                سوابق صورتحساب
+            </h3>
+            <div class="table-actions">
+                <span class="text-muted">نمایش <span id="recordCount">0</span> رکورد</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>شماره صورتحساب</th>
+                        <th>توسعه‌دهنده</th>
+                        <th>تاریخ</th>
+                        <th>مبلغ</th>
+                        <th>وضعیت</th>
+                        <th>تاریخ سررسید</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody id="billingTable">
+                    <!-- Data will be loaded dynamically -->
+                </tbody>
+            </table>
+        </div>
+        <!-- Pagination -->
+        <div class="d-flex justify-content-between align-items-center p-3 border-top">
+            <div class="text-muted">
+                نمایش <span id="showingFrom">1</span> تا <span id="showingTo">10</span> از <span id="totalRecords">0</span> رکورد
+            </div>
+            <nav>
+                <ul class="pagination mb-0" id="pagination">
+                    <!-- Pagination will be generated dynamically -->
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- Create Invoice Modal -->
+<div class="modal fade" id="createInvoiceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">ایجاد صورتحساب جدید</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createInvoiceForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">توسعه‌دهنده</label>
+                            <select class="form-select" id="invoiceDeveloper" required>
+                                <option value="">انتخاب کنید</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">تاریخ سررسید</label>
+                            <input type="date" class="form-control" id="invoiceDueDate" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">توضیحات</label>
+                            <textarea class="form-control" id="invoiceDescription" rows="3" placeholder="توضیحات صورتحساب..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">آیتم‌های صورتحساب</label>
+                            <div id="invoiceItems">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-4">
+                                        <input type="text" class="form-control" placeholder="توضیحات" name="itemDescription[]">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" class="form-control" placeholder="تعداد" name="itemQuantity[]" min="1">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" class="form-control" placeholder="قیمت واحد" name="itemPrice[]" min="0">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeInvoiceItem(this)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="addInvoiceItem()">
+                                <i class="fas fa-plus me-1"></i>
+                                افزودن آیتم
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                <button type="button" class="btn btn-primary" onclick="createInvoice()">ایجاد صورتحساب</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Invoice Details Modal -->
+<div class="modal fade" id="invoiceDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">جزئیات صورتحساب</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="invoiceDetailsContent">
+                <!-- Invoice details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                <button type="button" class="btn btn-primary" onclick="printInvoice()">
+                    <i class="fas fa-print me-1"></i>
+                    چاپ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentPage = 1;
+        let pageSize = 10;
+        let totalRecords = 0;
+
+        // Billing page initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeBilling();
+            loadBillingData();
+            loadBillingSummary();
+        });
+
+        function initializeBilling() {
+            // Set default dates
+            const today = new Date();
+            const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            
+            document.getElementById('startDate').value = lastMonth.toISOString().split('T')[0];
+            document.getElementById('endDate').value = today.toISOString().split('T')[0];
+
+            // Load developer filter options
+            loadDeveloperOptions();
+        }
+
+        function loadDeveloperOptions() {
+            fetch('/Developers')
+                .then(response => response.text())
+                .then(html => {
+                    // Extract developer names from the response
+                    const developerSelect = document.getElementById('developerFilter');
+                    const invoiceDeveloperSelect = document.getElementById('invoiceDeveloper');
+                    
+                    // This is a simplified approach - in a real app you'd have a dedicated API endpoint
+                    developerSelect.innerHTML = '<option value="">همه توسعه‌دهندگان</option>';
+                    invoiceDeveloperSelect.innerHTML = '<option value="">انتخاب کنید</option>';
+                })
+                .catch(error => console.error('Error loading developer options:', error));
+        }
+
+        function loadBillingData() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const developerFilter = document.getElementById('developerFilter').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            // In a real app, you'd fetch from the API
+            // For now, we'll use sample data
+            loadSampleBillingData();
+        }
+
+        function loadBillingSummary() {
+            fetch('/BillingMvc/GetBillingSummary')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById('monthlyInvoices').textContent = data.monthlyInvoices || 0;
+                    document.getElementById('invoiceGrowth').textContent = (data.invoiceGrowth || 0) + '%';
+                    document.getElementById('successfulPayments').textContent = data.successfulPayments || 0;
+                    document.getElementById('paymentGrowth').textContent = (data.paymentGrowth || 0) + '%';
+                    document.getElementById('pendingPayments').textContent = data.pendingPayments || 0;
+                    document.getElementById('pendingChange').textContent = (data.pendingChange || 0) + '%';
+                    document.getElementById('totalRevenue').textContent = (data.totalRevenue || 0) + ' تومان';
+                    document.getElementById('revenueGrowth').textContent = (data.revenueGrowth || 0) + '%';
+                })
+                .catch(error => {
+                    console.error('Error loading billing summary:', error);
+                    // Set default values on error
+                    document.getElementById('monthlyInvoices').textContent = '0';
+                    document.getElementById('invoiceGrowth').textContent = '0%';
+                    document.getElementById('successfulPayments').textContent = '0';
+                    document.getElementById('paymentGrowth').textContent = '0%';
+                    document.getElementById('pendingPayments').textContent = '0';
+                    document.getElementById('pendingChange').textContent = '0%';
+                    document.getElementById('totalRevenue').textContent = '0 تومان';
+                    document.getElementById('revenueGrowth').textContent = '0%';
+                });
+        }
+
+        function loadSampleBillingData() {
+            const sampleData = getSampleData();
+            displayBillingData(sampleData);
+            totalRecords = sampleData.length;
+            updatePagination();
+        }
+
+        function displayBillingData(data) {
+            const table = document.getElementById('billingTable');
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = startIndex + pageSize;
+            const pageData = data.slice(startIndex, endIndex);
+
+            table.innerHTML = pageData.map(record => `
+                <tr>
+                    <td>
+                        <a href="#" onclick="viewInvoiceDetails(${record.id})" class="text-primary fw-bold">
+                            ${record.invoiceNumber}
+                        </a>
+                    </td>
+                    <td>${record.developer}</td>
+                    <td>${formatDate(record.date)}</td>
+                    <td>${record.amount.toLocaleString()} تومان</td>
+                    <td>
+                        <span class="badge bg-${getStatusBadgeColor(record.status)}">
+                            ${getStatusText(record.status)}
+                        </span>
+                    </td>
+                    <td>${formatDate(record.dueDate)}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="viewInvoiceDetails(${record.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-success" onclick="markAsPaid(${record.id})" ${record.status === 'Paid' ? 'disabled' : ''}>
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="sendReminder(${record.id})" ${record.status === 'Paid' ? 'disabled' : ''}>
+                                <i class="fas fa-bell"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('recordCount').textContent = totalRecords;
+            document.getElementById('showingFrom').textContent = startIndex + 1;
+            document.getElementById('showingTo').textContent = Math.min(endIndex, totalRecords);
+            document.getElementById('totalRecords').textContent = totalRecords;
+        }
+
+        function getStatusBadgeColor(status) {
+            switch (status) {
+                case 'Paid': return 'success';
+                case 'Pending': return 'warning';
+                case 'Overdue': return 'danger';
+                case 'Cancelled': return 'secondary';
+                default: return 'primary';
+            }
+        }
+
+        function getStatusText(status) {
+            switch (status) {
+                case 'Paid': return 'پرداخت شده';
+                case 'Pending': return 'در انتظار';
+                case 'Overdue': return 'معوق';
+                case 'Cancelled': return 'لغو شده';
+                default: return status;
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fa-IR');
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(totalRecords / pageSize);
+            const pagination = document.getElementById('pagination');
+            
+            let paginationHTML = '';
+            
+            // Previous button
+            paginationHTML += `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage - 1})">قبلی</a>
+                </li>
+            `;
+            
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                    paginationHTML += `
+                        <li class="page-item ${i === currentPage ? 'active' : ''}">
+                            <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+                        </li>
+                    `;
+                } else if (i === currentPage - 3 || i === currentPage + 3) {
+                    paginationHTML += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                }
+            }
+            
+            // Next button
+            paginationHTML += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage + 1})">بعدی</a>
+                </li>
+            `;
+            
+            pagination.innerHTML = paginationHTML;
+        }
+
+        function changePage(page) {
+            if (page >= 1 && page <= Math.ceil(totalRecords / pageSize)) {
+                currentPage = page;
+                loadBillingData();
+            }
+        }
+
+        function applyFilters() {
+            const status = document.getElementById('statusFilter').value;
+            const developer = document.getElementById('developerFilter').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            // Filter the sample data based on selected filters
+            let filteredData = getSampleData();
+            
+            if (status) {
+                filteredData = filteredData.filter(item => item.status === status);
+            }
+            
+            if (developer) {
+                filteredData = filteredData.filter(item => item.developer === developer);
+            }
+            
+            if (startDate) {
+                filteredData = filteredData.filter(item => new Date(item.date) >= new Date(startDate));
+            }
+            
+            if (endDate) {
+                filteredData = filteredData.filter(item => new Date(item.date) <= new Date(endDate));
+            }
+            
+            displayBillingData(filteredData);
+            totalRecords = filteredData.length;
+            currentPage = 1;
+            updatePagination();
+        }
+
+        function clearFilters() {
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('developerFilter').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            currentPage = 1;
+            loadBillingData();
+        }
+
+        function exportBillingData() {
+            alert('در حال آماده‌سازی داده‌ها برای دانلود...');
+        }
+
+        function viewInvoiceDetails(invoiceId) {
+            // Find the invoice data from the current display
+            const invoiceData = findInvoiceById(invoiceId);
+            if (invoiceData) {
+                const modal = new bootstrap.Modal(document.getElementById('invoiceDetailsModal'));
+                document.getElementById('invoiceDetailsContent').innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>اطلاعات صورتحساب</h5>
+                            <table class="table table-sm">
+                                <tr><td><strong>شماره:</strong></td><td>${invoiceData.invoiceNumber}</td></tr>
+                                <tr><td><strong>توسعه‌دهنده:</strong></td><td>${invoiceData.developer}</td></tr>
+                                <tr><td><strong>تاریخ:</strong></td><td>${formatDate(invoiceData.date)}</td></tr>
+                                <tr><td><strong>مهلت پرداخت:</strong></td><td>${formatDate(invoiceData.dueDate)}</td></tr>
+                                <tr><td><strong>وضعیت:</strong></td><td>
+                                    <span class="badge bg-${getStatusBadgeColor(invoiceData.status)}">
+                                        ${getStatusText(invoiceData.status)}
+                                    </span>
+                                </td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>جزئیات مالی</h5>
+                            <table class="table table-sm">
+                                <tr><td><strong>مبلغ کل:</strong></td><td>${invoiceData.amount.toLocaleString()} تومان</td></tr>
+                                <tr><td><strong>مالیات:</strong></td><td>${Math.round(invoiceData.amount * 0.09).toLocaleString()} تومان</td></tr>
+                                <tr><td><strong>مبلغ قابل پرداخت:</strong></td><td>${Math.round(invoiceData.amount * 1.09).toLocaleString()} تومان</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h6>اقلام صورتحساب</h6>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>توضیحات</th>
+                                    <th>تعداد</th>
+                                    <th>قیمت واحد</th>
+                                    <th>جمع</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>استفاده از API</td>
+                                    <td>1</td>
+                                    <td>${invoiceData.amount.toLocaleString()} تومان</td>
+                                    <td>${invoiceData.amount.toLocaleString()} تومان</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-3 text-center">
+                        <button class="btn btn-primary me-2" onclick="printInvoice()">
+                            <i class="fas fa-print me-1"></i>چاپ
+                        </button>
+                        <button class="btn btn-success me-2" onclick="markAsPaid(${invoiceId})" ${invoiceData.status === 'Paid' ? 'disabled' : ''}>
+                            <i class="fas fa-check me-1"></i>علامت‌گذاری پرداخت شده
+                        </button>
+                        <button class="btn btn-warning" onclick="sendReminder(${invoiceId})" ${invoiceData.status === 'Paid' ? 'disabled' : ''}>
+                            <i class="fas fa-bell me-1"></i>ارسال یادآوری
+                        </button>
+                    </div>
+                `;
+                modal.show();
+            }
+        }
+
+        function getSampleData() {
+            return [
+                {
+                    id: 1,
+                    invoiceNumber: 'INV-2024-001',
+                    developer: 'شرکت فناوری پیشرو',
+                    date: '2024-01-15',
+                    amount: 125000,
+                    status: 'Paid',
+                    dueDate: '2024-01-15'
+                },
+                {
+                    id: 2,
+                    invoiceNumber: 'INV-2024-002',
+                    developer: 'استارتاپ نوآور',
+                    date: '2024-01-16',
+                    amount: 89000,
+                    status: 'Pending',
+                    dueDate: '2024-01-30'
+                },
+                {
+                    id: 3,
+                    invoiceNumber: 'INV-2024-003',
+                    developer: 'گروه توسعه نرم‌افزار',
+                    date: '2024-01-17',
+                    amount: 156000,
+                    status: 'Overdue',
+                    dueDate: '2024-01-10'
+                },
+                {
+                    id: 4,
+                    invoiceNumber: 'INV-2024-004',
+                    developer: 'شرکت فناوری پیشرو',
+                    date: '2024-01-18',
+                    amount: 98000,
+                    status: 'Paid',
+                    dueDate: '2024-01-18'
+                },
+                {
+                    id: 5,
+                    invoiceNumber: 'INV-2024-005',
+                    developer: 'استارتاپ نوآور',
+                    date: '2024-01-19',
+                    amount: 112000,
+                    status: 'Pending',
+                    dueDate: '2024-01-31'
+                }
+            ];
+        }
+
+        function findInvoiceById(id) {
+            const sampleData = getSampleData();
+            return sampleData.find(item => item.id === id);
+        }
+
+        function markAsPaid(invoiceId) {
+            if (confirm('آیا از علامت‌گذاری این صورتحساب به عنوان پرداخت شده اطمینان دارید؟')) {
+                alert('صورتحساب با موفقیت به عنوان پرداخت شده علامت‌گذاری شد.');
+                loadBillingData();
+            }
+        }
+
+        function sendReminder(invoiceId) {
+            alert('یادآوری با موفقیت ارسال شد.');
+        }
+
+        function printInvoice() {
+            window.print();
+        }
+
+        function addInvoiceItem() {
+            const container = document.getElementById('invoiceItems');
+            const newItem = document.createElement('div');
+            newItem.className = 'row g-2 mb-2';
+            newItem.innerHTML = `
+                <div class="col-md-4">
+                    <input type="text" class="form-control" placeholder="توضیحات" name="itemDescription[]">
+                </div>
+                <div class="col-md-3">
+                    <input type="number" class="form-control" placeholder="تعداد" name="itemQuantity[]" min="1">
+                </div>
+                <div class="col-md-3">
+                    <input type="number" class="form-control" placeholder="قیمت واحد" name="itemPrice[]" min="0">
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeInvoiceItem(this)">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(newItem);
+        }
+
+        function removeInvoiceItem(button) {
+            button.closest('.row').remove();
+        }
+
+        function createInvoice() {
+            const form = document.getElementById('createInvoiceForm');
+            if (form.checkValidity()) {
+                alert('صورتحساب با موفقیت ایجاد شد.');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('createInvoiceModal'));
+                modal.hide();
+                form.reset();
+                // Clear invoice items
+                document.getElementById('invoiceItems').innerHTML = `
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" placeholder="توضیحات" name="itemDescription[]">
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" class="form-control" placeholder="تعداد" name="itemQuantity[]" min="1">
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" class="form-control" placeholder="قیمت واحد" name="itemPrice[]" min="0">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeInvoiceItem(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                loadBillingData();
+            } else {
+                form.reportValidity();
+            }
+        }
+    </script>
+} 

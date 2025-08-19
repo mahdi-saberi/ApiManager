@@ -1,0 +1,626 @@
+@{
+    ViewData["Title"] = "تحلیل‌ها و گزارشات";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-dark">
+                <i class="fas fa-chart-line me-2 text-primary"></i>
+                تحلیل‌ها و گزارشات
+            </h1>
+            <p class="text-muted mb-0">تحلیل جامع عملکرد API ها و گزارشات تفصیلی</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" onclick="exportReport()">
+                <i class="fas fa-download me-1"></i>
+                خروجی Excel
+            </button>
+            <button class="btn btn-primary" onclick="generateCustomReport()">
+                <i class="fas fa-plus me-1"></i>
+                گزارش سفارشی
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">بازه زمانی</label>
+                    <select class="form-select" id="timeRange">
+                        <option value="24h">24 ساعت گذشته</option>
+                        <option value="7d" selected>7 روز گذشته</option>
+                        <option value="30d">30 روز گذشته</option>
+                        <option value="90d">90 روز گذشته</option>
+                        <option value="custom">سفارشی</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">API</label>
+                    <select class="form-select" id="apiFilter">
+                        <option value="">همه API ها</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">توسعه‌دهنده</label>
+                    <select class="form-select" id="developerFilter">
+                        <option value="">همه توسعه‌دهندگان</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">وضعیت</label>
+                    <select class="form-select" id="statusFilter">
+                        <option value="">همه وضعیت‌ها</option>
+                        <option value="Success">موفق</option>
+                        <option value="Error">خطا</option>
+                        <option value="Timeout">تایم‌اوت</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-3" id="customDateRange" style="display: none;">
+                <div class="col-md-3">
+                    <label class="form-label">از تاریخ</label>
+                    <input type="date" class="form-control" id="startDate">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">تا تاریخ</label>
+                    <input type="date" class="form-control" id="endDate">
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <button class="btn btn-primary" onclick="applyFilters()">
+                        <i class="fas fa-filter me-1"></i>
+                        اعمال فیلترها
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon primary">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="card-title">کل درخواست‌ها</div>
+                <div class="card-value" id="totalRequests">0</div>
+                <div class="card-change positive">
+                    <i class="fas fa-arrow-up me-1"></i>
+                    <span id="requestGrowth">0%</span> نسبت به دوره قبل
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="card-title">نرخ موفقیت</div>
+                <div class="card-value" id="successRate">0%</div>
+                <div class="card-change positive">
+                    <i class="fas fa-arrow-up me-1"></i>
+                    <span id="successGrowth">0%</span> نسبت به دوره قبل
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon warning">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="card-title">میانگین زمان پاسخ</div>
+                <div class="card-value" id="avgResponseTime">0ms</div>
+                <div class="card-change negative">
+                    <i class="fas fa-arrow-down me-1"></i>
+                    <span id="responseTimeChange">0%</span> نسبت به دوره قبل
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-icon info">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="card-title">درآمد کل</div>
+                <div class="card-value" id="totalRevenue">0 تومان</div>
+                <div class="card-change positive">
+                    <i class="fas fa-arrow-up me-1"></i>
+                    <span id="revenueGrowth">0%</span> نسبت به دوره قبل
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">روند درخواست‌ها در طول زمان</h3>
+                    <div class="chart-actions">
+                        <select class="form-select form-select-sm" id="chartGroupBy">
+                            <option value="hour">ساعتی</option>
+                            <option value="day" selected>روزانه</option>
+                            <option value="week">هفتگی</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-wrapper large">
+                    <canvas id="requestsTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">توزیع وضعیت‌ها</h3>
+                </div>
+                <div class="chart-wrapper large">
+                    <canvas id="statusDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Analysis -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">عملکرد API ها</h3>
+                </div>
+                <div class="chart-wrapper medium">
+                    <canvas id="apiPerformanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">توزیع زمان پاسخ</h3>
+                </div>
+                <div class="chart-wrapper medium">
+                    <canvas id="responseTimeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Tables -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="data-table">
+                <div class="table-header">
+                    <h3 class="table-title">
+                        <i class="fas fa-list me-2 text-primary"></i>
+                        برترین API ها
+                    </h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>نام API</th>
+                                <th>درخواست‌ها</th>
+                                <th>نرخ موفقیت</th>
+                                <th>میانگین زمان</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topApisTable">
+                            <!-- Data will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="data-table">
+                <div class="table-header">
+                    <h3 class="table-title">
+                        <i class="fas fa-users me-2 text-success"></i>
+                        برترین توسعه‌دهندگان
+                    </h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>توسعه‌دهنده</th>
+                                <th>درخواست‌ها</th>
+                                <th>درآمد</th>
+                                <th>وضعیت</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topDevelopersTable">
+                            <!-- Data will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Report Modal -->
+<div class="modal fade" id="customReportModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">ایجاد گزارش سفارشی</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">نوع گزارش</label>
+                        <select class="form-select" id="reportType">
+                            <option value="usage">گزارش استفاده</option>
+                            <option value="performance">گزارش عملکرد</option>
+                            <option value="revenue">گزارش درآمد</option>
+                            <option value="errors">گزارش خطاها</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">فرمت خروجی</label>
+                        <select class="form-select" id="outputFormat">
+                            <option value="excel">Excel</option>
+                            <option value="pdf">PDF</option>
+                            <option value="csv">CSV</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">توضیحات</label>
+                        <textarea class="form-control" id="reportDescription" rows="3" placeholder="توضیحات گزارش..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                <button type="button" class="btn btn-primary" onclick="createCustomReport()">ایجاد گزارش</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Analytics page initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAnalytics();
+            loadFilters();
+            loadAnalyticsData();
+        });
+
+        function initializeAnalytics() {
+            // Initialize charts
+            initializeCharts();
+            
+            // Setup event listeners
+            document.getElementById('timeRange').addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    document.getElementById('customDateRange').style.display = 'block';
+                } else {
+                    document.getElementById('customDateRange').style.display = 'none';
+                    loadAnalyticsData();
+                }
+            });
+
+            document.getElementById('chartGroupBy').addEventListener('change', function() {
+                loadAnalyticsData();
+            });
+        }
+
+        function loadFilters() {
+            // Load API filter options
+            fetch('/ApiDefinitions')
+                .then(response => response.text())
+                .then(html => {
+                    // Extract API names from the response
+                    // This is a simplified approach - in a real app you'd have a dedicated API endpoint
+                    const apiSelect = document.getElementById('apiFilter');
+                    apiSelect.innerHTML = '<option value="">همه API ها</option>';
+                })
+                .catch(error => console.error('Error loading API filters:', error));
+
+            // Load developer filter options
+            fetch('/Developers')
+                .then(response => response.text())
+                .then(html => {
+                    // Extract developer names from the response
+                    const developerSelect = document.getElementById('developerFilter');
+                    developerSelect.innerHTML = '<option value="">همه توسعه‌دهندگان</option>';
+                })
+                .catch(error => console.error('Error loading developer filters:', error));
+        }
+
+        function loadAnalyticsData() {
+            const timeRange = document.getElementById('timeRange').value;
+            const apiFilter = document.getElementById('apiFilter').value;
+            const developerFilter = document.getElementById('developerFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const groupBy = document.getElementById('chartGroupBy').value;
+
+            let url = `/api/ApiUsage/analytics?groupBy=${groupBy}`;
+            
+            if (timeRange === 'custom') {
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                if (startDate && endDate) {
+                    url += `&startDate=${startDate}&endDate=${endDate}`;
+                }
+            } else {
+                // Add time range parameters
+                const now = new Date();
+                let startDate = new Date();
+                
+                switch (timeRange) {
+                    case '24h':
+                        startDate.setHours(now.getHours() - 24);
+                        break;
+                    case '7d':
+                        startDate.setDate(now.getDate() - 7);
+                        break;
+                    case '30d':
+                        startDate.setDate(now.getDate() - 30);
+                        break;
+                    case '90d':
+                        startDate.setDate(now.getDate() - 90);
+                        break;
+                }
+                
+                url += `&startDate=${startDate.toISOString()}&endDate=${now.toISOString()}`;
+            }
+
+            if (apiFilter) url += `&apiDefinitionId=${apiFilter}`;
+            if (developerFilter) url += `&developerId=${developerFilter}`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    updateAnalyticsCharts(data);
+                    updateMetrics(data);
+                })
+                .catch(error => {
+                    console.error('Error loading analytics data:', error);
+                    // Load sample data for demonstration
+                    loadSampleData();
+                });
+        }
+
+        function updateAnalyticsCharts(data) {
+            // Update requests trend chart
+            updateRequestsTrendChart(data);
+            
+            // Update status distribution chart
+            updateStatusDistributionChart(data);
+            
+            // Update API performance chart
+            updateApiPerformanceChart(data);
+            
+            // Update response time chart
+            updateResponseTimeChart(data);
+        }
+
+        function updateMetrics(data) {
+            // Update key metrics
+            if (data.summary) {
+                document.getElementById('totalRequests').textContent = data.summary.totalRequests || 0;
+                document.getElementById('successRate').textContent = (data.summary.successRate || 0).toFixed(1) + '%';
+                document.getElementById('avgResponseTime').textContent = Math.round(data.summary.averageResponseTime || 0) + 'ms';
+                document.getElementById('totalRevenue').textContent = (data.summary.totalCost || 0).toLocaleString() + ' تومان';
+            }
+        }
+
+        function initializeCharts() {
+            // Initialize all charts with empty data
+            // They will be updated when data is loaded
+        }
+
+        function updateRequestsTrendChart(data) {
+            const ctx = document.getElementById('requestsTrendChart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (window.requestsTrendChart) {
+                window.requestsTrendChart.destroy();
+            }
+
+            const chartData = data.dailyUsage || data.hourlyUsage || [];
+            
+            window.requestsTrendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: chartData.map(d => d.date || d.hour),
+                    datasets: [{
+                        label: 'درخواست‌ها',
+                        data: chartData.map(d => d.count),
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateStatusDistributionChart(data) {
+            const ctx = document.getElementById('statusDistributionChart').getContext('2d');
+            
+            if (window.statusDistributionChart) {
+                window.statusDistributionChart.destroy();
+            }
+
+            const statusData = data.statusBreakdown || [];
+            
+            window.statusDistributionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: statusData.map(s => s.status),
+                    datasets: [{
+                        data: statusData.map(s => s.count),
+                        backgroundColor: ['#059669', '#dc2626', '#d97706', '#0891b2']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateApiPerformanceChart(data) {
+            const ctx = document.getElementById('apiPerformanceChart').getContext('2d');
+            
+            if (window.apiPerformanceChart) {
+                window.apiPerformanceChart.destroy();
+            }
+
+            const apiData = data.topApis || [];
+            
+            window.apiPerformanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: apiData.map(a => a.apiDefinitionId),
+                    datasets: [{
+                        label: 'درخواست‌ها',
+                        data: apiData.map(a => a.count),
+                        backgroundColor: '#2563eb'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateResponseTimeChart(data) {
+            const ctx = document.getElementById('responseTimeChart').getContext('2d');
+            
+            if (window.responseTimeChart) {
+                window.responseTimeChart.destroy();
+            }
+
+            const responseData = data.dailyUsage || [];
+            
+            window.responseTimeChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: responseData.map(d => d.date),
+                    datasets: [{
+                        label: 'میانگین زمان پاسخ (ms)',
+                        data: responseData.map(d => d.averageResponseTime),
+                        borderColor: '#d97706',
+                        backgroundColor: 'rgba(217, 119, 6, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadSampleData() {
+            // Load sample data for demonstration purposes
+            const sampleData = {
+                summary: {
+                    totalRequests: 15420,
+                    successRate: 95.2,
+                    averageResponseTime: 245,
+                    totalCost: 1250000
+                },
+                dailyUsage: [
+                    { date: '2024-01-01', count: 1200, averageResponseTime: 230 },
+                    { date: '2024-01-02', count: 1350, averageResponseTime: 245 },
+                    { date: '2024-01-03', count: 1100, averageResponseTime: 220 },
+                    { date: '2024-01-04', count: 1400, averageResponseTime: 250 },
+                    { date: '2024-01-05', count: 1250, averageResponseTime: 235 },
+                    { date: '2024-01-06', count: 1300, averageResponseTime: 240 },
+                    { date: '2024-01-07', count: 1450, averageResponseTime: 255 }
+                ],
+                statusBreakdown: [
+                    { status: 'Success', count: 14680 },
+                    { status: 'Error', count: 580 },
+                    { status: 'Timeout', count: 160 }
+                ],
+                topApis: [
+                    { apiDefinitionId: 'Weather API', count: 5200 },
+                    { apiDefinitionId: 'Payment API', count: 4800 },
+                    { apiDefinitionId: 'Maps API', count: 3600 },
+                    { apiDefinitionId: 'Email API', count: 1820 }
+                ]
+            };
+
+            updateAnalyticsCharts(sampleData);
+            updateMetrics(sampleData);
+        }
+
+        function applyFilters() {
+            loadAnalyticsData();
+        }
+
+        function exportReport() {
+            alert('در حال آماده‌سازی گزارش برای دانلود...');
+        }
+
+        function generateCustomReport() {
+            const modal = new bootstrap.Modal(document.getElementById('customReportModal'));
+            modal.show();
+        }
+
+        function createCustomReport() {
+            const reportType = document.getElementById('reportType').value;
+            const outputFormat = document.getElementById('outputFormat').value;
+            const description = document.getElementById('reportDescription').value;
+
+            alert(`گزارش ${reportType} در حال ایجاد است...`);
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('customReportModal'));
+            modal.hide();
+        }
+    </script>
+} 

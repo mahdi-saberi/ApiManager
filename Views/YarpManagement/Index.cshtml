@@ -1,0 +1,385 @@
+@{
+    ViewData["Title"] = "مدیریت YARP - API Manager";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-network-wired me-2"></i>
+                        مدیریت YARP (Yet Another Reverse Proxy)
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Status Section -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card border-success">
+                                <div class="card-header bg-success text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        وضعیت سیستم
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="proxyStatus">
+                                        <div class="d-flex align-items-center">
+                                            <div class="spinner-border spinner-border-sm me-2" role="status">
+                                                <span class="visually-hidden">در حال بارگذاری...</span>
+                                            </div>
+                                            <span>در حال بارگذاری وضعیت...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-chart-line me-2"></i>
+                                        آمار کلی
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="proxyMetrics">
+                                        <div class="d-flex align-items-center">
+                                            <div class="spinner-border spinner-border-sm me-2" role="status">
+                                                <span class="visually-hidden">در حال بارگذاری...</span>
+                                            </div>
+                                            <span>در حال بارگذاری آمار...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Routes and Clusters -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-warning text-dark">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-route me-2"></i>
+                                        Routes
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="proxyRoutes">
+                                        <div class="d-flex align-items-center">
+                                            <div class="spinner-border spinner-border-sm me-2" role="status">
+                                                <span class="visually-hidden">در حال بارگذاری...</span>
+                                            </div>
+                                            <span>در حال بارگذاری routes...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-secondary text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-server me-2"></i>
+                                        Clusters
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="proxyClusters">
+                                        <div class="d-flex align-items-center">
+                                            <div class="spinner-border spinner-border-sm me-2" role="status">
+                                                <span class="visually-hidden">در حال بارگذاری...</span>
+                                            </div>
+                                            <span>در حال بارگذاری clusters...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Health Status -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-dark text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-heartbeat me-2"></i>
+                                        وضعیت سلامت سرویس‌ها
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="healthStatus">
+                                        <div class="d-flex align-items-center">
+                                            <div class="spinner-border spinner-border-sm me-2" role="status">
+                                                <span class="visually-hidden">در حال بارگذاری...</span>
+                                            </div>
+                                            <span>در حال بارگذاری وضعیت سلامت...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- API Key Usage -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-primary text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-key me-2"></i>
+                                        استفاده از API Keys
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="apiKeyUsage">
+                                        <div class="d-flex align-items-center">
+                                            <div class="spinner-border spinner-border-sm me-2" role="status">
+                                                <span class="visually-hidden">در حال بارگذاری...</span>
+                                            </div>
+                                            <span>در حال بارگذاری اطلاعات API Keys...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Load all data when page loads
+            loadProxyStatus();
+            loadProxyMetrics();
+            loadProxyRoutes();
+            loadProxyClusters();
+            loadHealthStatus();
+            loadApiKeyUsage();
+
+            // Refresh data every 30 seconds
+            setInterval(function() {
+                loadProxyStatus();
+                loadProxyMetrics();
+                loadHealthStatus();
+                loadApiKeyUsage();
+            }, 30000);
+        });
+
+        function loadProxyStatus() {
+            $.get('/api/YarpManagement/GetProxyStatus')
+                .done(function(data) {
+                    $('#proxyStatus').html(`
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>وضعیت:</strong>
+                                <span class="badge bg-success">${data.status}</span>
+                            </div>
+                            <div class="col-6">
+                                <strong>زمان آخرین بروزرسانی:</strong>
+                                <br>
+                                <small>${new Date(data.lastUpdated).toLocaleString('fa-IR')}</small>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <strong>پیام:</strong> ${data.message}
+                        </div>
+                    `);
+                })
+                .fail(function() {
+                    $('#proxyStatus').html(`
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            خطا در بارگذاری وضعیت
+                        </div>
+                    `);
+                });
+        }
+
+        function loadProxyMetrics() {
+            $.get('/api/YarpManagement/GetMetrics')
+                .done(function(data) {
+                    $('#proxyMetrics').html(`
+                        <div class="row">
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <h4 class="text-primary">${data.totalRequests}</h4>
+                                    <small>کل درخواست‌ها</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <h4 class="text-success">${data.successfulRequests}</h4>
+                                    <small>درخواست‌های موفق</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <h4 class="text-danger">${data.failedRequests}</h4>
+                                    <small>درخواست‌های ناموفق</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>میانگین زمان پاسخ:</strong>
+                                <br>
+                                <span class="text-info">${data.averageResponseTime}ms</span>
+                            </div>
+                            <div class="col-6">
+                                <strong>نرخ خطا:</strong>
+                                <br>
+                                <span class="text-warning">${data.errorRate}%</span>
+                            </div>
+                        </div>
+                    `);
+                })
+                .fail(function() {
+                    $('#proxyMetrics').html(`
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            خطا در بارگذاری آمار
+                        </div>
+                    `);
+                });
+        }
+
+        function loadProxyRoutes() {
+            $.get('/api/YarpManagement/GetRoutes')
+                .done(function(data) {
+                    let routesHtml = '<div class="table-responsive"><table class="table table-sm">';
+                    routesHtml += '<thead><tr><th>Route ID</th><th>Cluster</th><th>Path</th><th>وضعیت</th></tr></thead><tbody>';
+                    
+                    data.forEach(function(route) {
+                        routesHtml += `
+                            <tr>
+                                <td><code>${route.routeId}</code></td>
+                                <td><span class="badge bg-info">${route.clusterId}</span></td>
+                                <td><code>${route.path}</code></td>
+                                <td><span class="badge bg-success">فعال</span></td>
+                            </tr>
+                        `;
+                    });
+                    
+                    routesHtml += '</tbody></table></div>';
+                    $('#proxyRoutes').html(routesHtml);
+                })
+                .fail(function() {
+                    $('#proxyRoutes').html(`
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            خطا در بارگذاری routes
+                        </div>
+                    `);
+                });
+        }
+
+        function loadProxyClusters() {
+            $.get('/api/YarpManagement/GetClusters')
+                .done(function(data) {
+                    let clustersHtml = '<div class="table-responsive"><table class="table table-sm">';
+                    clustersHtml += '<thead><tr><th>Cluster ID</th><th>Destinations</th><th>Load Balancing</th><th>وضعیت</th></tr></thead><tbody>';
+                    
+                    data.forEach(function(cluster) {
+                        clustersHtml += `
+                            <tr>
+                                <td><code>${cluster.clusterId}</code></td>
+                                <td>${cluster.destinations.length}</td>
+                                <td><span class="badge bg-secondary">${cluster.loadBalancingPolicy}</span></td>
+                                <td><span class="badge bg-success">فعال</span></td>
+                            </tr>
+                        `;
+                    });
+                    
+                    clustersHtml += '</tbody></table></div>';
+                    $('#proxyClusters').html(clustersHtml);
+                })
+                .fail(function() {
+                    $('#proxyClusters').html(`
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            خطا در بارگذاری clusters
+                        </div>
+                    `);
+                });
+        }
+
+        function loadHealthStatus() {
+            $.get('/api/YarpManagement/GetHealthStatus')
+                .done(function(data) {
+                    let healthHtml = '<div class="row">';
+                    
+                    data.forEach(function(service) {
+                        const statusClass = service.status === 'Healthy' ? 'success' : 'danger';
+                        const statusText = service.status === 'Healthy' ? 'سالم' : 'نامسالم';
+                        
+                        healthHtml += `
+                            <div class="col-md-3 mb-3">
+                                <div class="card border-${statusClass}">
+                                    <div class="card-body text-center">
+                                        <h6>${service.name}</h6>
+                                        <span class="badge bg-${statusClass}">${statusText}</span>
+                                        <br>
+                                        <small class="text-muted">${service.lastCheck}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    healthHtml += '</div>';
+                    $('#healthStatus').html(healthHtml);
+                })
+                .fail(function() {
+                    $('#healthStatus').html(`
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            خطا در بارگذاری وضعیت سلامت
+                        </div>
+                    `);
+                });
+        }
+
+        function loadApiKeyUsage() {
+            $.get('/api/YarpManagement/GetApiKeyUsage')
+                .done(function(data) {
+                    let usageHtml = '<div class="table-responsive"><table class="table table-sm">';
+                    usageHtml += '<thead><tr><th>API Key</th><th>توسعه‌دهنده</th><th>درخواست‌ها</th><th>آخرین استفاده</th><th>وضعیت</th></tr></thead><tbody>';
+                    
+                    data.forEach(function(usage) {
+                        const statusClass = usage.isActive ? 'success' : 'danger';
+                        const statusText = usage.isActive ? 'فعال' : 'غیرفعال';
+                        
+                        usageHtml += `
+                            <tr>
+                                <td><code>${usage.apiKey.substring(0, 8)}...</code></td>
+                                <td>${usage.developerName}</td>
+                                <td><span class="badge bg-info">${usage.requestCount}</span></td>
+                                <td>${new Date(usage.lastUsed).toLocaleString('fa-IR')}</td>
+                                <td><span class="badge bg-${statusClass}">${statusText}</span></td>
+                            </tr>
+                        `;
+                    });
+                    
+                    usageHtml += '</tbody></table></div>';
+                    $('#apiKeyUsage').html(usageHtml);
+                })
+                .fail(function() {
+                    $('#apiKeyUsage').html(`
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            خطا در بارگذاری اطلاعات API Keys
+                        </div>
+                    `);
+                });
+        }
+    </script>
+} 

@@ -1,0 +1,133 @@
+@model ApiManager.Models.ApiDefinition
+
+@{
+    ViewData["Title"] = "ویرایش API";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-dark">
+                <i class="fas fa-edit me-2 text-primary"></i>
+                ویرایش API
+            </h1>
+            <p class="text-muted mb-0">ویرایش اطلاعات API: @Model.Name</p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-right me-1"></i>
+                بازگشت به لیست
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">اطلاعات API</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="CreatedAt" />
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="Name" class="form-label">نام API *</label>
+                                <input asp-for="Name" class="form-control" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label asp-for="Version" class="form-label">نسخه *</label>
+                                <input asp-for="Version" class="form-control" />
+                                <span asp-validation-for="Version" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label">توضیحات</label>
+                                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label asp-for="Protocol" class="form-label">پروتکل *</label>
+                                <select asp-for="Protocol" class="form-select">
+                                    <option value="REST">REST</option>
+                                    <option value="GraphQL">GraphQL</option>
+                                    <option value="SOAP">SOAP</option>
+                                    <option value="gRPC">gRPC</option>
+                                </select>
+                                <span asp-validation-for="Protocol" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label asp-for="Environment" class="form-label">محیط *</label>
+                                <select asp-for="Environment" class="form-select">
+                                    <option value="Development">توسعه</option>
+                                    <option value="Staging">آزمایشی</option>
+                                    <option value="Production">تولید</option>
+                                </select>
+                                <span asp-validation-for="Environment" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label asp-for="Status" class="form-label">وضعیت</label>
+                                <select asp-for="Status" class="form-select">
+                                    <option value="Draft">پیش‌نویس</option>
+                                    <option value="Published">منتشر شده</option>
+                                    <option value="Deprecated">منسوخ</option>
+                                </select>
+                                <span asp-validation-for="Status" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-12">
+                                <label asp-for="BaseUrl" class="form-label">آدرس پایه</label>
+                                <input asp-for="BaseUrl" class="form-control" />
+                                <span asp-validation-for="BaseUrl" class="text-danger"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a asp-action="Index" class="btn btn-outline-secondary">انصراف</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>
+                                ذخیره تغییرات
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">اطلاعات اضافی</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>تاریخ ایجاد:</strong>
+                        <div class="text-muted">@Model.CreatedAt.ToString("yyyy/MM/dd HH:mm")</div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>آخرین بروزرسانی:</strong>
+                        <div class="text-muted">@(Model.UpdatedAt?.ToString("yyyy/MM/dd HH:mm") ?? "هیچ")</div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>وضعیت فعلی:</strong>
+                        <span class="badge bg-@(Model.Status == "Published" ? "success" : Model.Status == "Draft" ? "secondary" : "warning")">@Model.Status</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+} 

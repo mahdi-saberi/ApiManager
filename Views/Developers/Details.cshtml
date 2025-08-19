@@ -1,0 +1,258 @@
+@model ApiManager.Models.Developer
+
+@{
+    ViewData["Title"] = "جزئیات توسعه‌دهنده";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-dark">
+                <i class="fas fa-info-circle me-2 text-primary"></i>
+                جزئیات توسعه‌دهنده
+            </h1>
+            <p class="text-muted mb-0">مشاهده اطلاعات کامل: @Model.CompanyName</p>
+        </div>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning me-2">
+                <i class="fas fa-edit me-1"></i>
+                ویرایش
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-right me-1"></i>
+                بازگشت به لیست
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Basic Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">اطلاعات شرکت</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">نام شرکت:</label>
+                            <div class="form-control-plaintext">@Model.CompanyName</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">شخص تماس:</label>
+                            <div class="form-control-plaintext">@Model.ContactPerson</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">ایمیل:</label>
+                            <div class="form-control-plaintext">
+                                <a href="mailto:@Model.Email" class="text-decoration-none">
+                                    <i class="fas fa-envelope me-1"></i>@Model.Email
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">شماره تلفن:</label>
+                            <div class="form-control-plaintext">
+                                @if (!string.IsNullOrEmpty(Model.Phone))
+                                {
+                                    <a href="tel:@Model.Phone" class="text-decoration-none">
+                                        <i class="fas fa-phone me-1"></i>@Model.Phone
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">وارد نشده</span>
+                                }
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.Website))
+                        {
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">وب‌سایت:</label>
+                                <div class="form-control-plaintext">
+                                    <a href="@Model.Website" target="_blank" class="text-decoration-none">
+                                        <i class="fas fa-external-link-alt me-1"></i>@Model.Website
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">وضعیت:</label>
+                            <div class="form-control-plaintext">
+                                @{
+                                    var statusClass = Model.Status switch
+                                    {
+                                        "Active" => "success",
+                                        "Pending" => "warning",
+                                        "Suspended" => "danger",
+                                        "Inactive" => "secondary",
+                                        _ => "secondary"
+                                    };
+                                }
+                                <span class="badge bg-@statusClass">@Model.Status</span>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.Address))
+                        {
+                            <div class="col-12">
+                                <label class="form-label fw-bold">آدرس:</label>
+                                <div class="form-control-plaintext">@Model.Address</div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Description))
+                        {
+                            <div class="col-12">
+                                <label class="form-label fw-bold">توضیحات:</label>
+                                <div class="form-control-plaintext">@Model.Description</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Keys -->
+            @if (Model.ApiKeys != null && Model.ApiKeys.Any())
+            {
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">کلیدهای API</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>نام</th>
+                                        <th>کلید</th>
+                                        <th>وضعیت</th>
+                                        <th>تاریخ ایجاد</th>
+                                        <th>تاریخ انقضا</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var apiKey in Model.ApiKeys)
+                                    {
+                                        <tr>
+                                            <td>@apiKey.Name</td>
+                                            <td>
+                                                <code class="small">@(apiKey.Key.Substring(0, Math.Min(20, apiKey.Key.Length)))...</code>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-@(apiKey.Status == "Active" ? "success" : "secondary")">
+                                                    @(apiKey.Status == "Active" ? "فعال" : "غیرفعال")
+                                                </span>
+                                            </td>
+                                            <td>@apiKey.CreatedAt.ToString("yyyy/MM/dd")</td>
+                                            <td>
+                                                @if (apiKey.ExpiresAt.HasValue)
+                                                {
+                                                    @apiKey.ExpiresAt.Value.ToString("yyyy/MM/dd")
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">نامحدود</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Subscriptions -->
+            @if (Model.Subscriptions != null && Model.Subscriptions.Any())
+            {
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">اشتراک‌ها</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>API</th>
+                                        <th>نوع اشتراک</th>
+                                        <th>وضعیت</th>
+                                        <th>تاریخ شروع</th>
+                                        <th>تاریخ پایان</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var subscription in Model.Subscriptions)
+                                    {
+                                        <tr>
+                                            <td>@(subscription.ApiDefinition?.Name ?? "نامشخص")</td>
+                                            <td>@subscription.Plan</td>
+                                            <td>
+                                                <span class="badge bg-@(subscription.Status == "Active" ? "success" : "secondary")">
+                                                    @subscription.Status
+                                                </span>
+                                            </td>
+                                            <td>@subscription.StartDate.ToString("yyyy/MM/dd")</td>
+                                            <td>
+                                                @if (subscription.EndDate.HasValue)
+                                                {
+                                                    @subscription.EndDate.Value.ToString("yyyy/MM/dd")
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">نامحدود</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Statistics -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">آمار</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="h4 text-primary">@(Model.ApiKeys?.Count ?? 0)</div>
+                            <small class="text-muted">کلید API</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="h4 text-success">@(Model.Subscriptions?.Count ?? 0)</div>
+                            <small class="text-muted">اشتراک</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timestamps -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">تاریخ‌ها</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>تاریخ عضویت:</strong>
+                        <div class="text-muted">@Model.CreatedAt.ToString("yyyy/MM/dd HH:mm")</div>
+                    </div>
+                    @if (Model.UpdatedAt.HasValue)
+                    {
+                        <div class="mb-3">
+                            <strong>آخرین بروزرسانی:</strong>
+                            <div class="text-muted">@Model.UpdatedAt.Value.ToString("yyyy/MM/dd HH:mm")</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

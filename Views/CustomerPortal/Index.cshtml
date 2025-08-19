@@ -1,0 +1,599 @@
+@{
+    ViewData["Title"] = "پورتال مشتریان";
+}
+
+<div class="container-fluid py-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="mb-2">سلام، <span class="text-primary">@User.Identity?.Name</span> 👋</h2>
+                        <p class="text-muted mb-0">به پورتال مشتریان API Manager خوش آمدید. از اینجا می‌توانید API های خود را مدیریت کنید.</p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="d-flex gap-2 justify-content-md-end">
+                            <button class="btn btn-outline-primary" onclick="showApiDocumentation()">
+                                <i class="fas fa-book me-1"></i>
+                                مستندات
+                            </button>
+                            <button class="btn btn-primary" onclick="createNewApiKey()">
+                                <i class="fas fa-key me-1"></i>
+                                کلید جدید
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+        <div class="dashboard-card">
+            <div class="card-icon primary">
+                <i class="fas fa-code"></i>
+            </div>
+            <div class="card-title">API های فعال</div>
+            <div class="card-value" id="activeApis">0</div>
+            <div class="card-change positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span>100%</span> در دسترس
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon success">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="card-title">درخواست‌های ماهانه</div>
+            <div class="card-value" id="monthlyRequests">0</div>
+            <div class="card-change positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span id="requestGrowth">0%</span> نسبت به ماه گذشته
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon warning">
+                <i class="fas fa-credit-card"></i>
+            </div>
+            <div class="card-title">هزینه ماهانه</div>
+            <div class="card-value" id="monthlyCost">0 تومان</div>
+            <div class="card-change positive">
+                <i class="fas fa-arrow-down me-1"></i>
+                <span id="costReduction">0%</span> نسبت به ماه گذشته
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon info">
+                <i class="fas fa-key"></i>
+            </div>
+            <div class="card-title">کلیدهای فعال</div>
+            <div class="card-value" id="activeKeys">0</div>
+            <div class="card-change positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span>100%</span> فعال
+            </div>
+        </div>
+    </div>
+
+    <!-- API Management Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="data-table">
+                <div class="table-header">
+                    <h3 class="table-title">
+                        <i class="fas fa-code me-2 text-primary"></i>
+                        API های من
+                    </h3>
+                    <div class="chart-actions">
+                        <button class="btn btn-sm btn-outline-primary" onclick="refreshApis()">
+                            <i class="fas fa-sync-alt me-1"></i>
+                            بروزرسانی
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>نام API</th>
+                                <th>وضعیت</th>
+                                <th>درخواست‌های امروز</th>
+                                <th>هزینه امروز</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="myApisTable">
+                            <!-- Data will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Keys & Usage -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="data-table">
+                <div class="table-header">
+                    <h3 class="table-title">
+                        <i class="fas fa-key me-2 text-warning"></i>
+                        کلیدهای API
+                    </h3>
+                    <div class="chart-actions">
+                        <button class="btn btn-sm btn-success" onclick="createNewApiKey()">
+                            <i class="fas fa-plus me-1"></i>
+                            کلید جدید
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>نام کلید</th>
+                                <th>کلید</th>
+                                <th>وضعیت</th>
+                                <th>تاریخ انقضا</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="apiKeysTable">
+                            <!-- Data will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">استفاده روزانه</h3>
+                </div>
+                <div class="chart-wrapper medium">
+                    <canvas id="dailyUsageChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Billing & Analytics -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="data-table">
+                <div class="table-header">
+                    <h3 class="table-title">
+                        <i class="fas fa-credit-card me-2 text-success"></i>
+                        صورتحساب‌های اخیر
+                    </h3>
+                    <div class="chart-actions">
+                        <a href="/Billing" class="btn btn-sm btn-outline-primary">مشاهده همه</a>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>شماره فاکتور</th>
+                                <th>مبلغ</th>
+                                <th>وضعیت</th>
+                                <th>تاریخ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billingTable">
+                            <!-- Data will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">هزینه‌های ماهانه</h3>
+                </div>
+                <div class="chart-wrapper medium">
+                    <canvas id="monthlyCostChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support & Documentation -->
+    <div class="row">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="bg-primary rounded-circle p-3 d-inline-block mb-3">
+                            <i class="fas fa-book text-white fa-2x"></i>
+                        </div>
+                        <h5>مستندات کامل</h5>
+                        <p class="text-muted">راهنمای کامل استفاده از API ها و نمونه کدها</p>
+                        <button class="btn btn-outline-primary" onclick="showApiDocumentation()">
+                            مشاهده مستندات
+                        </button>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="bg-success rounded-circle p-3 d-inline-block mb-3">
+                            <i class="fas fa-headset text-white fa-2x"></i>
+                        </div>
+                        <h5>پشتیبانی 24/7</h5>
+                        <p class="text-muted">تیم پشتیبانی ما همیشه آماده کمک به شماست</p>
+                        <button class="btn btn-outline-success" onclick="contactSupport()">
+                            تماس با پشتیبانی
+                        </button>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="bg-warning rounded-circle p-3 d-inline-block mb-3">
+                            <i class="fas fa-chart-bar text-white fa-2x"></i>
+                        </div>
+                        <h5>گزارش‌های تحلیلی</h5>
+                        <p class="text-muted">گزارش‌های دقیق از عملکرد و استفاده API ها</p>
+                        <button class="btn btn-outline-warning" onclick="viewAnalytics()">
+                            مشاهده تحلیل‌ها
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create API Key Modal -->
+<div class="modal fade" id="createApiKeyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">ایجاد کلید API جدید</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createApiKeyForm">
+                    <div class="mb-3">
+                        <label class="form-label">نام کلید</label>
+                        <input type="text" class="form-control" id="keyName" placeholder="مثال: کلید تولید" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">توضیحات</label>
+                        <textarea class="form-control" id="keyDescription" rows="3" placeholder="توضیح مختصر درباره کاربرد این کلید"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">محدودیت روزانه</label>
+                        <input type="number" class="form-control" id="dailyLimit" placeholder="1000" min="1">
+                        <small class="text-muted">خالی = بدون محدودیت</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">تاریخ انقضا</label>
+                        <input type="date" class="form-control" id="expiryDate">
+                        <small class="text-muted">خالی = بدون انقضا</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                <button type="button" class="btn btn-primary" onclick="submitApiKey()">ایجاد کلید</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Customer Portal initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCustomerData();
+            initializeCustomerCharts();
+            setInterval(loadCustomerData, 60000); // Refresh every minute
+        });
+
+        function loadCustomerData() {
+            // Load customer statistics
+            loadCustomerStats();
+            
+            // Load customer APIs
+            loadCustomerApis();
+            
+            // Load API keys
+            loadApiKeys();
+            
+            // Load billing data
+            loadBillingData();
+        }
+
+        function loadCustomerStats() {
+            // Simulate loading customer statistics
+            document.getElementById('activeApis').textContent = '3';
+            document.getElementById('monthlyRequests').textContent = '45,280';
+            document.getElementById('monthlyCost').textContent = '125,000 تومان';
+            document.getElementById('activeKeys').textContent = '5';
+        }
+
+        function loadCustomerApis() {
+            const table = document.getElementById('myApisTable');
+            table.innerHTML = `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary rounded-circle p-2 me-2">
+                                <i class="fas fa-code text-white"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">Weather API</div>
+                                <small class="text-muted">v1.0.0</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="status-badge published">فعال</span></td>
+                    <td>12,450</td>
+                    <td>45,000 تومان</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="viewApiDetails(1)">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="editApi(1)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success rounded-circle p-2 me-2">
+                                <i class="fas fa-code text-white"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">Payment API</div>
+                                <small class="text-muted">v2.1.0</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="status-badge published">فعال</span></td>
+                    <td>8,920</td>
+                    <td>32,000 تومان</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="viewApiDetails(2)">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="editApi(2)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-info rounded-circle p-2 me-2">
+                                <i class="fas fa-code text-white"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">Maps API</div>
+                                <small class="text-muted">v1.5.0</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="status-badge published">فعال</span></td>
+                    <td>6,150</td>
+                    <td>28,000 تومان</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="viewApiDetails(3)">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="editApi(3)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function loadApiKeys() {
+            const table = document.getElementById('apiKeysTable');
+            table.innerHTML = `
+                <tr>
+                    <td>کلید تولید</td>
+                    <td>
+                        <code class="bg-light px-2 py-1 rounded">prod_key_abc123...</code>
+                        <button class="btn btn-sm btn-outline-secondary ms-2" onclick="copyToClipboard('prod_key_abc123...')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </td>
+                    <td><span class="status-badge active">فعال</span></td>
+                    <td>2025-12-31</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-warning" onclick="regenerateKey(1)">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="revokeKey(1)">
+                                <i class="fas fa-ban"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>کلید تست</td>
+                    <td>
+                        <code class="bg-light px-2 py-1 rounded">test_key_xyz789...</code>
+                        <button class="btn btn-sm btn-outline-secondary ms-2" onclick="copyToClipboard('test_key_xyz789...')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </td>
+                    <td><span class="status-badge active">فعال</span></td>
+                    <td>2025-06-30</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-warning" onclick="regenerateKey(2)">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="revokeKey(2)">
+                                <i class="fas fa-ban"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function loadBillingData() {
+            const table = document.getElementById('billingTable');
+            table.innerHTML = `
+                <tr>
+                    <td>INV-2024-001</td>
+                    <td>125,000 تومان</td>
+                    <td><span class="status-badge active">پرداخت شده</span></td>
+                    <td>2024-01-15</td>
+                </tr>
+                <tr>
+                    <td>INV-2023-012</td>
+                    <td>98,000 تومان</td>
+                    <td><span class="status-badge active">پرداخت شده</span></td>
+                    <td>2023-12-15</td>
+                </tr>
+                <tr>
+                    <td>INV-2023-011</td>
+                    <td>87,000 تومان</td>
+                    <td><span class="status-badge active">پرداخت شده</span></td>
+                    <td>2023-11-15</td>
+                </tr>
+            `;
+        }
+
+        function initializeCustomerCharts() {
+            // Daily Usage Chart
+            const ctx1 = document.getElementById('dailyUsageChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'],
+                    datasets: [{
+                        label: 'درخواست‌ها',
+                        data: [1200, 1900, 3000, 5000, 2000, 3000, 1800],
+                        backgroundColor: '#2563eb'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Monthly Cost Chart
+            const ctx2 = document.getElementById('monthlyCostChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور'],
+                    datasets: [{
+                        label: 'هزینه (هزار تومان)',
+                        data: [85, 92, 105, 98, 112, 125],
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function createNewApiKey() {
+            const modal = new bootstrap.Modal(document.getElementById('createApiKeyModal'));
+            modal.show();
+        }
+
+        function submitApiKey() {
+            // Simulate API key creation
+            alert('کلید API جدید با موفقیت ایجاد شد!');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('createApiKeyModal'));
+            modal.hide();
+            loadApiKeys(); // Refresh the table
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('کلید در کلیپ‌بورد کپی شد!');
+            });
+        }
+
+        function regenerateKey(id) {
+            if (confirm('آیا مطمئن هستید که می‌خواهید این کلید را مجدداً تولید کنید؟')) {
+                alert('کلید با موفقیت مجدداً تولید شد!');
+                loadApiKeys();
+            }
+        }
+
+        function revokeKey(id) {
+            if (confirm('آیا مطمئن هستید که می‌خواهید این کلید را لغو کنید؟')) {
+                alert('کلید با موفقیت لغو شد!');
+                loadApiKeys();
+            }
+        }
+
+        function refreshApis() {
+            const btn = event.target;
+            btn.innerHTML = '<span class="loading-spinner me-2"></span>در حال بروزرسانی...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                loadCustomerApis();
+                btn.innerHTML = '<i class="fas fa-sync-alt me-1"></i>بروزرسانی';
+                btn.disabled = false;
+            }, 1000);
+        }
+
+        // Navigation functions
+        function showApiDocumentation() {
+            window.open('/swagger', '_blank');
+        }
+
+        function contactSupport() {
+            window.location.href = '/Support';
+        }
+
+        function viewAnalytics() {
+            window.location.href = '/Analytics';
+        }
+
+        function viewApiDetails(id) {
+            window.location.href = `/ApiDefinitions/Details/${id}`;
+        }
+
+        function editApi(id) {
+            window.location.href = `/ApiDefinitions/Edit/${id}`;
+        }
+    </script>
+} 

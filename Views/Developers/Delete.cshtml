@@ -1,0 +1,257 @@
+@model ApiManager.Models.Developer
+
+@{
+    ViewData["Title"] = "حذف توسعه‌دهنده";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-dark">
+                <i class="fas fa-trash me-2 text-danger"></i>
+                حذف توسعه‌دهنده
+            </h1>
+            <p class="text-muted mb-0">آیا از حذف این توسعه‌دهنده اطمینان دارید؟</p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-right me-1"></i>
+                بازگشت به لیست
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        هشدار حذف
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <strong>توجه:</strong> حذف این توسعه‌دهنده غیرقابل بازگشت است و تمام کلیدهای API و اشتراک‌های مرتبط با آن نیز حذف خواهند شد.
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">نام شرکت:</label>
+                            <div class="form-control-plaintext">@Model.CompanyName</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">شخص تماس:</label>
+                            <div class="form-control-plaintext">@Model.ContactPerson</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">ایمیل:</label>
+                            <div class="form-control-plaintext">@Model.Email</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">وضعیت:</label>
+                            <div class="form-control-plaintext">
+                                @{
+                                    var statusClass = Model.Status switch
+                                    {
+                                        "Active" => "success",
+                                        "Pending" => "warning",
+                                        "Suspended" => "danger",
+                                        "Inactive" => "secondary",
+                                        _ => "secondary"
+                                    };
+                                }
+                                <span class="badge bg-@statusClass">@Model.Status</span>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.Phone))
+                        {
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">شماره تلفن:</label>
+                                <div class="form-control-plaintext">@Model.Phone</div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Website))
+                        {
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">وب‌سایت:</label>
+                                <div class="form-control-plaintext">@Model.Website</div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Address))
+                        {
+                            <div class="col-12">
+                                <label class="form-label fw-bold">آدرس:</label>
+                                <div class="form-control-plaintext">@Model.Address</div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Description))
+                        {
+                            <div class="col-12">
+                                <label class="form-label fw-bold">توضیحات:</label>
+                                <div class="form-control-plaintext">@Model.Description</div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.ApiKeys != null && Model.ApiKeys.Any())
+                    {
+                        <div class="mt-4">
+                            <h6 class="text-danger">
+                                <i class="fas fa-exclamation-circle me-1"></i>
+                                کلیدهای API مرتبط (@Model.ApiKeys.Count)
+                            </h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>نام</th>
+                                            <th>وضعیت</th>
+                                            <th>تاریخ ایجاد</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var apiKey in Model.ApiKeys.Take(5))
+                                        {
+                                            <tr>
+                                                <td>@apiKey.Name</td>
+                                                <td>
+                                                    <span class="badge bg-@(apiKey.Status == "Active" ? "success" : "secondary")">
+                                                        @(apiKey.Status == "Active" ? "فعال" : "غیرفعال")
+                                                    </span>
+                                                </td>
+                                                <td>@apiKey.CreatedAt.ToString("yyyy/MM/dd")</td>
+                                            </tr>
+                                        }
+                                        @if (Model.ApiKeys.Count > 5)
+                                        {
+                                            <tr>
+                                                <td colspan="3" class="text-center text-muted">
+                                                    و @(Model.ApiKeys.Count - 5) کلید دیگر...
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.Subscriptions != null && Model.Subscriptions.Any())
+                    {
+                        <div class="mt-4">
+                            <h6 class="text-danger">
+                                <i class="fas fa-exclamation-circle me-1"></i>
+                                اشتراک‌های مرتبط (@Model.Subscriptions.Count)
+                            </h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>API</th>
+                                            <th>نوع اشتراک</th>
+                                            <th>وضعیت</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var subscription in Model.Subscriptions.Take(5))
+                                        {
+                                            <tr>
+                                                <td>@(subscription.ApiDefinition?.Name ?? "نامشخص")</td>
+                                                <td>@subscription.Plan</td>
+                                                <td>
+                                                    <span class="badge bg-@(subscription.Status == "Active" ? "success" : "secondary")">
+                                                        @subscription.Status
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        }
+                                        @if (Model.Subscriptions.Count > 5)
+                                        {
+                                            <tr>
+                                                <td colspan="3" class="text-center text-muted">
+                                                    و @(Model.Subscriptions.Count - 5) اشتراک دیگر...
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">اطلاعات اضافی</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>تاریخ عضویت:</strong>
+                        <div class="text-muted">@Model.CreatedAt.ToString("yyyy/MM/dd HH:mm")</div>
+                    </div>
+                    @if (Model.UpdatedAt.HasValue)
+                    {
+                        <div class="mb-3">
+                            <strong>آخرین بروزرسانی:</strong>
+                            <div class="text-muted">@Model.UpdatedAt.Value.ToString("yyyy/MM/dd HH:mm")</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">آمار</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="h4 text-primary">@(Model.ApiKeys?.Count ?? 0)</div>
+                            <small class="text-muted">کلید API</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="h4 text-success">@(Model.Subscriptions?.Count ?? 0)</div>
+                            <small class="text-muted">اشتراک</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-danger mb-0">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    این عملیات غیرقابل بازگشت است
+                                </h6>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a asp-action="Index" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i>
+                                    انصراف
+                                </a>
+                                <button type="submit" class="btn btn-danger" onclick="return confirm('آیا از حذف این توسعه‌دهنده اطمینان دارید؟ این عملیات غیرقابل بازگشت است.')">
+                                    <i class="fas fa-trash me-1"></i>
+                                    حذف توسعه‌دهنده
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

@@ -1,0 +1,432 @@
+@model ApiManager.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Orders Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="dashboard-container">
+    <!-- Header Section -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1 class="dashboard-title">
+                    <i class="fas fa-chart-line"></i>
+                    Orders Dashboard
+                </h1>
+                <p class="dashboard-subtitle">Manage and monitor your orders efficiently</p>
+            </div>
+            <div class="header-right">
+                <div class="header-actions">
+                    <button class="btn btn-primary btn-refresh" onclick="location.reload()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" id="quickLinksDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-bolt"></i>
+                            Quick Actions
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-file-alt"></i> API Documentation</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-download"></i> Export Data</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+        <div class="filters-container">
+            <div class="filter-group">
+                <label class="filter-label">Time Range</label>
+                <select class="form-select filter-select">
+                    <option>Last 200 Orders</option>
+                    <option>Last 500 Orders</option>
+                    <option>Last 1000 Orders</option>
+                    <option>All Orders</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Ordering Contacts</label>
+                <select class="form-select filter-select">
+                    <option>All Contacts</option>
+                    <option>Active Contacts</option>
+                    <option>Inactive Contacts</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">IBX Locations</label>
+                <select class="form-select filter-select">
+                    <option>All IBXs</option>
+                    <option>North America</option>
+                    <option>Europe</option>
+                    <option>Asia Pacific</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Status</label>
+                <select class="form-select filter-select">
+                    <option>All Statuses</option>
+                    <option>Submitted</option>
+                    <option>In Progress</option>
+                    <option>Completed</option>
+                    <option>Pending Action</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats and Chart Section -->
+    <div class="stats-chart-section">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-pie"></i> Orders Distribution</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item">
+                                <span class="legend-color" style="background-color: #28a745;"></span>
+                                Submitted
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color" style="background-color: #007bff;"></span>
+                                In Progress
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color" style="background-color: #6f42c1;"></span>
+                                Completed
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color" style="background-color: #fd7e14;"></span>
+                                Pending Action
+                            </span>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="ordersChart" width="400" height="400"></canvas>
+                        <div class="chart-center-text">
+                            <div class="total-orders">@Model.Stats.TotalOrders</div>
+                            <div class="total-label">TOTAL ORDERS</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="stats-grid">
+                    <div class="stat-card stat-success">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">@Model.Stats.OrderReceived</div>
+                            <div class="stat-label">ORDER RECEIVED</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                +12% from last week
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-primary">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">@Model.Stats.InProgress</div>
+                            <div class="stat-label">IN PROGRESS</div>
+                            <div class="stat-change neutral">
+                                <i class="fas fa-minus"></i>
+                                No change
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-warning">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">@Model.Stats.PendingActionRequired</div>
+                            <div class="stat-label">PENDING ACTION REQUIRED</div>
+                            <div class="stat-change negative">
+                                <i class="fas fa-arrow-down"></i>
+                                -5% from last week
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-info">
+                        <div class="stat-icon">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">@Model.Stats.Completed</div>
+                            <div class="stat-label">COMPLETED</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                +8% from last week
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders Table Section -->
+    <div class="table-section">
+        <div class="table-card">
+            <div class="table-header">
+                <div class="table-title">
+                    <h3><i class="fas fa-list"></i> Orders Details</h3>
+                    <span class="table-subtitle">Showing @Model.Orders.Count orders</span>
+                </div>
+                <div class="table-actions">
+                    <button class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-download"></i>
+                        Export
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-filter"></i>
+                        Filter
+                    </button>
+                </div>
+            </div>
+            <div class="table-container">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="orderNumber">
+                                    <i class="fas fa-sort"></i> Order Number
+                                </th>
+                                <th>Product or Ticket Type</th>
+                                <th>IBX(s)</th>
+                                <th>Ordering Contact</th>
+                                <th>Status</th>
+                                <th>Customer Reference</th>
+                                <th class="sortable" data-sort="createdOn">
+                                    <i class="fas fa-sort"></i> Created On
+                                </th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.Orders)
+                            {
+                                <tr class="order-row" data-order-id="@order.Id">
+                                    <td>
+                                        <a href="#" class="order-link" onclick="showOrderDetails(\"@order.OrderNumber\")">
+                                            <i class="fas fa-hashtag"></i>
+                                            @order.OrderNumber
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="product-type">
+                                            <i class="fas fa-tag"></i>
+                                            @order.ProductOrTicketType
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="ibx-badge">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            @order.IBX
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="contact-info">
+                                            <i class="fas fa-user"></i>
+                                            @order.OrderingContact
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-@(order.Status.ToLower().Replace(" ", "-"))">
+                                            <i class="fas fa-circle"></i>
+                                            @order.Status
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="customer-ref">
+                                            <i class="fas fa-link"></i>
+                                            @order.CustomerReference
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="created-date">
+                                            <i class="fas fa-calendar"></i>
+                                            @order.CreatedOn.ToString("MMM/dd/yyyy HH:mm")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-outline-primary" onclick="editOrder(@order.Id)" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="viewOrder(@order.Id)" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="deleteOrder(@order.Id)" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal fade" id="orderModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Order Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="orderModalBody">
+                <!-- Order details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Chart.js configuration with enhanced styling
+        const ctx = document.getElementById("ordersChart");
+        if (ctx) {
+            const chart = new Chart(ctx, {
+                type: "doughnut",
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.StatusCounts.Select(s => s.Status))),
+                    datasets: [{
+                        data: @Html.Raw(Json.Serialize(Model.StatusCounts.Select(s => s.Count))),
+                        backgroundColor: @Html.Raw(Json.Serialize(Model.StatusCounts.Select(s => s.Color))),
+                        borderWidth: 3,
+                        borderColor: "#ffffff",
+                        hoverBorderWidth: 5,
+                        hoverBorderColor: "#ffffff"
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "70%",
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: "rgba(0, 0, 0, 0.9)",
+                            titleColor: "#ffffff",
+                            bodyColor: "#ffffff",
+                            borderColor: "#ffffff",
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            displayColors: true
+                        }
+                    },
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true
+                    }
+                }
+            });
+        }
+
+        // Enhanced table sorting functionality
+        document.querySelectorAll("th.sortable").forEach(function(header) {
+            header.addEventListener("click", function() {
+                const columnIndex = this.cellIndex;
+                const table = this.closest("table");
+                const tbody = table.querySelector("tbody");
+                const rows = Array.from(tbody.querySelectorAll("tr"));
+                
+                // Toggle sort direction
+                const isAscending = this.classList.contains("asc");
+                
+                // Remove existing sort classes
+                table.querySelectorAll("th").forEach(th => {
+                    th.classList.remove("asc", "desc");
+                });
+                
+                // Add new sort class
+                this.classList.add(isAscending ? "desc" : "asc");
+                
+                // Sort rows
+                rows.sort((a, b) => {
+                    const aValue = a.cells[columnIndex].textContent.trim();
+                    const bValue = b.cells[columnIndex].textContent.trim();
+                    
+                    if (isAscending) {
+                        return bValue.localeCompare(aValue);
+                    } else {
+                        return aValue.localeCompare(bValue);
+                    }
+                });
+                
+                // Reorder rows with animation
+                rows.forEach((row, index) => {
+                    row.style.opacity = "0";
+                    row.style.transform = "translateY(20px)";
+                    setTimeout(() => {
+                        tbody.appendChild(row);
+                        row.style.transition = "all 0.3s ease";
+                        row.style.opacity = "1";
+                        row.style.transform = "translateY(0)";
+                    }, index * 50);
+                });
+            });
+        });
+
+        // Order actions
+        function showOrderDetails(orderNumber) {
+            alert(`Order details for: ${orderNumber}`);
+        }
+
+        function editOrder(orderId) {
+            alert(`Edit order: ${orderId}`);
+        }
+
+        function viewOrder(orderId) {
+            alert(`View order: ${orderId}`);
+        }
+
+        function deleteOrder(orderId) {
+            if (confirm(`Are you sure you want to delete order ${orderId}?`)) {
+                alert(`Order ${orderId} deleted successfully`);
+            }
+        }
+
+        // Add hover effects and animations
+        document.addEventListener("DOMContentLoaded", function() {
+            // Add hover effects to stat cards
+            document.querySelectorAll(".stat-card").forEach(card => {
+                card.addEventListener("mouseenter", function() {
+                    this.style.transform = "translateY(-5px) scale(1.02)";
+                });
+                
+                card.addEventListener("mouseleave", function() {
+                    this.style.transform = "translateY(0) scale(1)";
+                });
+            });
+
+            // Add hover effects to table rows
+            document.querySelectorAll(".order-row").forEach(row => {
+                row.addEventListener("mouseenter", function() {
+                    this.style.backgroundColor = "#f8f9fa";
+                });
+                
+                row.addEventListener("mouseleave", function() {
+                    this.style.backgroundColor = "";
+                });
+            });
+        });
+    </script>
+}

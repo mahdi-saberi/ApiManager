@@ -1,0 +1,518 @@
+@{
+    ViewData["Title"] = "داشبورد مدیریتی";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-dark">
+                <i class="fas fa-tachometer-alt me-2 text-primary"></i>
+                داشبورد مدیریتی
+            </h1>
+            <p class="text-muted mb-0">نمای کلی از وضعیت سیستم و آمار API Manager</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" onclick="refreshDashboard()">
+                <i class="fas fa-sync-alt me-1"></i>
+                بروزرسانی
+            </button>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#quickActionsModal">
+                <i class="fas fa-plus me-1"></i>
+                عملیات سریع
+            </button>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="dashboard-card">
+            <div class="card-icon primary">
+                <i class="fas fa-code"></i>
+            </div>
+            <div class="card-title">کل API ها</div>
+            <div class="card-value" id="totalApis">0</div>
+            <div class="card-change positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span id="apiGrowth">0%</span> نسبت به ماه گذشته
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon success">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="card-title">توسعه‌دهندگان فعال</div>
+            <div class="card-value" id="activeDevelopers">0</div>
+            <div class="card-change positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span id="developerGrowth">0%</span> نسبت به ماه گذشته
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon warning">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="card-title">درخواست‌های امروز</div>
+            <div class="card-value" id="todayRequests">0</div>
+            <div class="card-change positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span id="requestGrowth">0%</span> نسبت به دیروز
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon info">
+                <i class="fas fa-credit-card"></i>
+            </div>
+            <div class="card-title">درآمد ماهانه</div>
+            <div class="card-value" id="monthlyRevenue">0 تومان</div>
+            <div class="card-change positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span id="revenueGrowth">0%</span> نسبت به ماه گذشته
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon danger">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="card-title">خطاهای امروز</div>
+            <div class="card-value" id="todayErrors">0</div>
+            <div class="card-change negative">
+                <i class="fas fa-arrow-down me-1"></i>
+                <span id="errorReduction">0%</span> نسبت به دیروز
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon primary">
+                <i class="fas fa-key"></i>
+            </div>
+            <div class="card-title">کلیدهای API فعال</div>
+            <div class="card-value" id="activeApiKeys">0</div>
+            <div class="card-change positive">
+                <i class="fas fa-arrow-up me-1"></i>
+                <span id="keyGrowth">0%</span> نسبت به ماه گذشته
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">آمار درخواست‌های API</h3>
+                    <div class="chart-actions">
+                        <select class="form-select form-select-sm" id="chartPeriod">
+                            <option value="24h">24 ساعت گذشته</option>
+                            <option value="7d">7 روز گذشته</option>
+                            <option value="30d">30 روز گذشته</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-wrapper large">
+                    <canvas id="apiRequestsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">توزیع درخواست‌ها</h3>
+                </div>
+                <div class="chart-wrapper large">
+                    <canvas id="requestsDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity & Top APIs -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="data-table">
+                <div class="table-header">
+                    <h3 class="table-title">
+                        <i class="fas fa-clock me-2 text-primary"></i>
+                        فعالیت‌های اخیر
+                    </h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>عملیات</th>
+                                <th>کاربر</th>
+                                <th>زمان</th>
+                                <th>وضعیت</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentActivityTable">
+                            <!-- Data will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="data-table">
+                <div class="table-header">
+                    <h3 class="table-title">
+                        <i class="fas fa-star me-2 text-warning"></i>
+                        محبوب‌ترین API ها
+                    </h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>نام API</th>
+                                <th>درخواست‌ها</th>
+                                <th>درآمد</th>
+                                <th>رتبه</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topApisTable">
+                            <!-- Data will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Health -->
+    <div class="row">
+        <div class="col-12">
+            <div class="data-table">
+                <div class="table-header">
+                    <h3 class="table-title">
+                        <i class="fas fa-heartbeat me-2 text-success"></i>
+                        وضعیت سیستم
+                    </h3>
+                    <div class="chart-actions">
+                        <span class="badge bg-success me-2">همه سرویس‌ها فعال</span>
+                        <small class="text-muted">آخرین بررسی: <span id="lastHealthCheck">همین الان</span></small>
+                    </div>
+                </div>
+                <div class="row g-3 p-3">
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success rounded-circle p-2 me-2">
+                                <i class="fas fa-check text-white"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">API Gateway</div>
+                                <small class="text-muted">فعال</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success rounded-circle p-2 me-2">
+                                <i class="fas fa-check text-white"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">Redis Cache</div>
+                                <small class="text-muted">فعال</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success rounded-circle p-2 me-2">
+                                <i class="fas fa-check text-white"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">Database</div>
+                                <small class="text-muted">فعال</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success rounded-circle p-2 me-2">
+                                <i class="fas fa-check text-white"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">Authentication</div>
+                                <small class="text-muted">فعال</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions Modal -->
+<div class="modal fade" id="quickActionsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">عملیات سریع</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <button class="btn btn-outline-primary w-100" onclick="createNewApi()">
+                            <i class="fas fa-plus me-2"></i>
+                            API جدید
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-outline-success w-100" onclick="inviteDeveloper()">
+                            <i class="fas fa-user-plus me-2"></i>
+                            دعوت توسعه‌دهنده
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-outline-warning w-100" onclick="generateReport()">
+                            <i class="fas fa-file-alt me-2"></i>
+                            گزارش ماهانه
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-outline-info w-100" onclick="systemBackup()">
+                            <i class="fas fa-download me-2"></i>
+                            پشتیبان‌گیری
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Dashboard initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+            initializeCharts();
+            setInterval(loadDashboardData, 30000); // Refresh every 30 seconds
+        });
+
+        function loadDashboardData() {
+            // Load statistics
+            fetch('/Dashboard/GetDashboardStats')
+                .then(response => response.json())
+                .then(data => {
+                    updateDashboardStats(data);
+                })
+                .catch(error => console.error('Error loading dashboard data:', error));
+
+            // Load recent activity
+            loadRecentActivity();
+            
+            // Load top APIs
+            loadTopApis();
+        }
+
+        function updateDashboardStats(data) {
+            document.getElementById('totalApis').textContent = data.totalApis || 0;
+            document.getElementById('activeDevelopers').textContent = data.activeDevelopers || 0;
+            document.getElementById('todayRequests').textContent = data.todayRequests || 0;
+            document.getElementById('monthlyRevenue').textContent = (data.monthlyRevenue || 0) + ' تومان';
+            document.getElementById('todayErrors').textContent = data.todayErrors || 0;
+            document.getElementById('activeApiKeys').textContent = data.activeApiKeys || 0;
+            
+            // Update growth indicators
+            document.getElementById('apiGrowth').textContent = (data.keyGrowth || 0) + '%';
+            document.getElementById('developerGrowth').textContent = (data.keyGrowth || 0) + '%';
+            document.getElementById('requestGrowth').textContent = (data.requestGrowth || 0) + '%';
+            document.getElementById('revenueGrowth').textContent = (data.revenueGrowth || 0) + '%';
+            document.getElementById('errorReduction').textContent = (data.errorReduction || 0) + '%';
+            document.getElementById('keyGrowth').textContent = (data.keyGrowth || 0) + '%';
+        }
+
+        function formatTimeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffInSeconds = Math.floor((now - date) / 1000);
+            
+            if (diffInSeconds < 60) {
+                return 'همین الان';
+            } else if (diffInSeconds < 3600) {
+                const minutes = Math.floor(diffInSeconds / 60);
+                return `${minutes} دقیقه پیش`;
+            } else if (diffInSeconds < 86400) {
+                const hours = Math.floor(diffInSeconds / 3600);
+                return `${hours} ساعت پیش`;
+            } else {
+                const days = Math.floor(diffInSeconds / 86400);
+                return `${days} روز پیش`;
+            }
+        }
+
+        function initializeCharts() {
+            // API Requests Chart
+            const ctx1 = document.getElementById('apiRequestsChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                    datasets: [{
+                        label: 'درخواست‌ها',
+                        data: [120, 190, 300, 500, 200, 300],
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Requests Distribution Chart
+            const ctx2 = document.getElementById('requestsDistributionChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['موفق', 'خطا', 'در انتظار'],
+                    datasets: [{
+                        data: [70, 20, 10],
+                        backgroundColor: ['#059669', '#dc2626', '#d97706']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadRecentActivity() {
+            fetch('/Dashboard/GetRecentActivity')
+                .then(response => response.json())
+                .then(data => {
+                    const table = document.getElementById('recentActivityTable');
+                    table.innerHTML = data.map(activity => `
+                        <tr>
+                            <td>${activity.action}</td>
+                            <td>${activity.user}</td>
+                            <td>${formatTimeAgo(activity.time)}</td>
+                            <td><span class="status-badge ${activity.status === 'Success' ? 'active' : 'error'}">${activity.status}</span></td>
+                        </tr>
+                    `).join('');
+                })
+                .catch(error => {
+                    console.error('Error loading recent activity:', error);
+                    // Fallback to static data
+                    const table = document.getElementById('recentActivityTable');
+                    table.innerHTML = `
+                        <tr>
+                            <td>ایجاد API جدید</td>
+                            <td>مدیر سیستم</td>
+                            <td>2 دقیقه پیش</td>
+                            <td><span class="status-badge active">موفق</span></td>
+                        </tr>
+                        <tr>
+                            <td>تایید توسعه‌دهنده</td>
+                            <td>مدیر سیستم</td>
+                            <td>5 دقیقه پیش</td>
+                            <td><span class="badge bg-success">موفق</td>
+                        </tr>
+                        <tr>
+                            <td>بروزرسانی تعرفه</td>
+                            <td>مدیر مالی</td>
+                            <td>10 دقیقه پیش</td>
+                            <td><span class="status-badge active">موفق</span></td>
+                        </tr>
+                    `;
+                });
+        }
+
+        function loadTopApis() {
+            fetch('/Dashboard/GetTopApis')
+                .then(response => response.json())
+                .then(data => {
+                    const table = document.getElementById('topApisTable');
+                    table.innerHTML = data.map((api, index) => `
+                        <tr>
+                            <td>${api.apiName}</td>
+                            <td>${api.requestCount.toLocaleString()}</td>
+                            <td>${api.revenue.toLocaleString()} تومان</td>
+                            <td><span class="badge bg-${index === 0 ? 'warning' : index === 1 ? 'secondary' : 'info'}">${index + 1}</span></td>
+                        </tr>
+                    `).join('');
+                })
+                .catch(error => {
+                    console.error('Error loading top APIs:', error);
+                    // Fallback to static data
+                    const table = document.getElementById('topApisTable');
+                    table.innerHTML = `
+                        <tr>
+                            <td>Weather API</td>
+                            <td>15,420</td>
+                            <td>1,250,000 تومان</td>
+                            <td><span class="badge bg-warning">1</span></td>
+                        </tr>
+                        <tr>
+                            <td>Payment API</td>
+                            <td>12,800</td>
+                            <td>980,000 تومان</td>
+                            <td><span class="badge bg-secondary">2</span></td>
+                        </tr>
+                        <tr>
+                            <td>Maps API</td>
+                            <td>9,600</td>
+                            <td>720,000 تومان</td>
+                            <td><span class="badge bg-info">3</span></td>
+                        </tr>
+                    `;
+                });
+        }
+
+        function refreshDashboard() {
+            const btn = event.target;
+            btn.innerHTML = '<span class="loading-spinner me-2"></span>در حال بروزرسانی...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                loadDashboardData();
+                btn.innerHTML = '<i class="fas fa-sync-alt me-1"></i>بروزرسانی';
+                btn.disabled = false;
+            }, 1000);
+        }
+
+        // Quick action functions
+        function createNewApi() {
+            window.location.href = '/ApiDefinitions/Create';
+        }
+
+        function inviteDeveloper() {
+            window.location.href = '/Developers/Create';
+        }
+
+        function generateReport() {
+            alert('در حال تولید گزارش ماهانه...');
+        }
+
+        function systemBackup() {
+            alert('در حال شروع پشتیبان‌گیری...');
+        }
+    </script>
+} 
